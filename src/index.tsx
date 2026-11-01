@@ -1,3 +1,4 @@
+import "./env.js";
 import React, { useCallback, useState } from "react";
 import { render, useWindowSize } from "ink";
 import {

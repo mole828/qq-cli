@@ -61,6 +61,8 @@ npm install
 
 ## 启动
 
+启动时会读取当前目录的 `.env`，已有环境变量优先。可在 `.env` 中设置 `ONEBOT_WS_URL` 和 `ONEBOT_ACCESS_TOKEN`。
+
 默认连接地址是 `ws://localhost:3001`：
 
 ```bash
