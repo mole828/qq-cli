@@ -76,7 +76,7 @@ test("session candidates search by name or ID and insert a typed canonical targe
 test("fixed-vocabulary command arguments complete for ui, images, and mention", () => {
   assert.deepEqual(
     getCommandCompletions("/ui ", [], [], null).map((item) => item.value),
-    ["/ui codex", "/ui qoder"]
+    ["/ui codex", "/ui qoder", "/ui claude_code"]
   );
   assert.deepEqual(
     getCommandCompletions("/ui q", [], [], null).map((item) => item.value),
@@ -99,6 +99,6 @@ test("fixed-vocabulary command arguments complete for ui, images, and mention", 
 test("ui command name completes with an argument space", () => {
   assert.deepEqual(
     getCommandCompletions("/u", [], [], null),
-    [{ value: "/ui ", label: "/ui [codex|qoder]", description: "查看或切换终端 UI 风格" }]
+    [{ value: "/ui ", label: "/ui [codex|qoder|claude_code]", description: "查看或切换终端 UI 风格" }]
   );
 });

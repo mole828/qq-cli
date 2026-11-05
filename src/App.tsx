@@ -1129,6 +1129,19 @@ export function App({ resumeSession = null, onSessionChange }: AppProps = {}) {
   }
 
   function handleInputChange(nextParts: ComposerPart[], nextCursor: number) {
+    // `?` typed into an empty composer opens the shortcut panel, as the
+    // footer hint promises. Full-width `？` from an IME is sent as usual.
+    if (
+      !modalMode &&
+      nextParts.length === 1 &&
+      composerText(composerPartsRef.current) === "" &&
+      composerText(nextParts) === "?"
+    ) {
+      setInputText("");
+      setHelpMode(true);
+      setStatusMsg("Help");
+      return;
+    }
     setCompletionDismissed(null);
     setInlinePickerDismissed(null);
     handleComposerChange(nextParts, nextCursor);

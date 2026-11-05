@@ -56,7 +56,7 @@ const COMMAND_HINTS: Record<typeof COMPLETABLE_COMMANDS[number], { args?: string
   "/echo": { description: "复读群内最近的重复消息" },
   "/forward": { args: "<消息ID>", description: "查看合并转发内容" },
   "/reply": { args: "<消息ID>", description: "设置当前会话的回复目标" },
-  "/ui": { args: "[codex|qoder]", description: "查看或切换终端 UI 风格" },
+  "/ui": { args: "[codex|qoder|claude_code]", description: "查看或切换终端 UI 风格" },
   "/reload": { description: "重新加载账号和会话列表" },
   "/help": { description: "查看命令和快捷键" },
   "/exit": { description: "退出程序" },
@@ -79,6 +79,7 @@ const COMMAND_ARGUMENT_VALUES: Record<string, { value: string; description: stri
   "/ui": [
     { value: "codex", description: "Codex CLI 风格：灰底提示块" },
     { value: "qoder", description: "Qoder CLI 风格：黑底绿色强调" },
+    { value: "claude_code", description: "Claude Code 风格：橙色强调、圆角输入框" },
   ],
   "/images": [
     { value: "off", description: "图片压缩为 [image]" },

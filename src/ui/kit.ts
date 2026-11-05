@@ -14,6 +14,14 @@ import { ForwardPanel as QoderForwardPanel } from "./qoder/ForwardPanel.js";
 import { HelpPanel as QoderHelpPanel } from "./qoder/HelpPanel.js";
 import { MessageList as QoderMessageList } from "./qoder/MessageList.js";
 import { SessionPicker as QoderSessionPicker } from "./qoder/SessionPicker.js";
+import { ChatPage as ClaudeCodeChatPage } from "./claude_code/ChatPage.js";
+import { Composer as ClaudeCodeComposer } from "./claude_code/Composer.js";
+import { EmptyState as ClaudeCodeEmptyState } from "./claude_code/EmptyState.js";
+import { FacePanel as ClaudeCodeFacePanel } from "./claude_code/FacePanel.js";
+import { ForwardPanel as ClaudeCodeForwardPanel } from "./claude_code/ForwardPanel.js";
+import { HelpPanel as ClaudeCodeHelpPanel } from "./claude_code/HelpPanel.js";
+import { MessageList as ClaudeCodeMessageList } from "./claude_code/MessageList.js";
+import { SessionPicker as ClaudeCodeSessionPicker } from "./claude_code/SessionPicker.js";
 import { useUiStyle } from "./theme.js";
 import type { UiStyle } from "../config.js";
 
@@ -39,11 +47,23 @@ const qoderKit = {
   SessionPicker: QoderSessionPicker,
 };
 
+const claudeCodeKit = {
+  ChatPage: ClaudeCodeChatPage,
+  Composer: ClaudeCodeComposer,
+  EmptyState: ClaudeCodeEmptyState,
+  FacePanel: ClaudeCodeFacePanel,
+  ForwardPanel: ClaudeCodeForwardPanel,
+  HelpPanel: ClaudeCodeHelpPanel,
+  MessageList: ClaudeCodeMessageList,
+  SessionPicker: ClaudeCodeSessionPicker,
+};
+
 export type UiKit = typeof codexKit;
 
 const KITS: Record<UiStyle, UiKit> = {
   codex: codexKit,
   qoder: qoderKit,
+  claude_code: claudeCodeKit,
 };
 
 export function useUiKit(): UiKit {

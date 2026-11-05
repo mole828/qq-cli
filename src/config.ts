@@ -1,12 +1,15 @@
 export type ImageMode = "off" | "inline";
 /** Selectable UI styles, in `/ui` cycle order. Each mimics one AI coding CLI. */
-export const UI_STYLES = ["codex", "qoder"] as const;
+export const UI_STYLES = ["codex", "qoder", "claude_code"] as const;
 export type UiStyle = (typeof UI_STYLES)[number];
 export const DEFAULT_UI_STYLE: UiStyle = "codex";
 
 /** Older or alternative spellings, kept so existing configs keep working. */
 const UI_STYLE_ALIASES: Record<string, UiStyle> = {
   classic: "codex",
+  "claude-code": "claude_code",
+  claude: "claude_code",
+  cc: "claude_code",
 };
 
 const DEFAULT_MESSAGE_GAP = 0;
