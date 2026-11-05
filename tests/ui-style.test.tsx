@@ -5,10 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import React from 'react';
 import { renderToString } from 'ink';
-import { parseUiStyle } from '../src/config.js';
+import { nextUiStyle, parseUiStyle, UI_STYLES } from '../src/config.js';
 import { resolveUiStyle } from '../src/ui/theme.js';
 import { readUiStyleConfig, writeUiStyleConfig } from '../src/ui-config.js';
-import { MessageRow as ClassicMessageRow } from '../src/ui/classic/MessageRow.js';
+import { MessageRow as CodexMessageRow } from '../src/ui/codex/MessageRow.js';
 import { MessageRow as QoderMessageRow } from '../src/ui/qoder/MessageRow.js';
 import { Composer as QoderComposer } from '../src/ui/qoder/Composer.js';
 import { textWidth } from '../src/terminal-text.js';
@@ -38,18 +38,21 @@ const rowProps = {
   messageGap: 0,
 };
 
-test('parseUiStyle accepts only known styles', () => {
-  assert.equal(parseUiStyle(' classic '), 'classic');
+test('parseUiStyle accepts known styles and aliases', () => {
+  assert.equal(parseUiStyle(' codex '), 'codex');
   assert.equal(parseUiStyle('QODER'), 'qoder');
+  // The alias keeps configs written before the rename working.
+  assert.equal(parseUiStyle('classic'), 'codex');
   assert.equal(parseUiStyle('gruvbox'), null);
   assert.equal(parseUiStyle(undefined), null);
 });
 
-test('resolveUiStyle prefers flag, then env, then persisted, then classic', () => {
+test('resolveUiStyle prefers flag, then env, then persisted, then codex', () => {
   assert.equal(resolveUiStyle('qoder', 'classic', 'classic'), 'qoder');
   assert.equal(resolveUiStyle(undefined, 'qoder', 'classic'), 'qoder');
   assert.equal(resolveUiStyle(undefined, undefined, 'qoder'), 'qoder');
-  assert.equal(resolveUiStyle(undefined, undefined, undefined), 'classic');
+  assert.equal(resolveUiStyle(undefined, undefined, undefined), 'codex');
+  assert.equal(resolveUiStyle(undefined, undefined, 'classic'), 'codex');
   assert.equal(resolveUiStyle('nope', 'nope', 'qoder'), 'qoder');
 });
 
@@ -81,8 +84,12 @@ test('corrupt ui config falls back to no persisted style', () => {
   }
 });
 
-test('classic message row keeps the chevron prompt', () => {
-  const output = renderToString(<ClassicMessageRow {...rowProps} />);
+test('nextUiStyle cycles through every style', () => {
+  assert.deepEqual(UI_STYLES.map((style) => nextUiStyle(style)), ['qoder', 'codex']);
+});
+
+test('codex message row keeps the chevron prompt', () => {
+  const output = renderToString(<CodexMessageRow {...rowProps} />);
   assert.match(output, /›/);
 });
 
@@ -133,3 +140,4 @@ test('qoder composer keeps reply details with large counters', () => {
   assert.match(output, /↳ #12345/);
   assert.match(output, /\[reply\]/);
 });
+

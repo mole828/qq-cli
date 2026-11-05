@@ -1,11 +1,11 @@
-import { ChatPage as ClassicChatPage } from "./classic/ChatPage.js";
-import { Composer as ClassicComposer } from "./classic/Composer.js";
-import { EmptyState as ClassicEmptyState } from "./classic/EmptyState.js";
-import { FacePanel as ClassicFacePanel } from "./classic/FacePanel.js";
-import { ForwardPanel as ClassicForwardPanel } from "./classic/ForwardPanel.js";
-import { HelpPanel as ClassicHelpPanel } from "./classic/HelpPanel.js";
-import { MessageList as ClassicMessageList } from "./classic/MessageList.js";
-import { SessionPicker as ClassicSessionPicker } from "./classic/SessionPicker.js";
+import { ChatPage as CodexChatPage } from "./codex/ChatPage.js";
+import { Composer as CodexComposer } from "./codex/Composer.js";
+import { EmptyState as CodexEmptyState } from "./codex/EmptyState.js";
+import { FacePanel as CodexFacePanel } from "./codex/FacePanel.js";
+import { ForwardPanel as CodexForwardPanel } from "./codex/ForwardPanel.js";
+import { HelpPanel as CodexHelpPanel } from "./codex/HelpPanel.js";
+import { MessageList as CodexMessageList } from "./codex/MessageList.js";
+import { SessionPicker as CodexSessionPicker } from "./codex/SessionPicker.js";
 import { ChatPage as QoderChatPage } from "./qoder/ChatPage.js";
 import { Composer as QoderComposer } from "./qoder/Composer.js";
 import { EmptyState as QoderEmptyState } from "./qoder/EmptyState.js";
@@ -15,16 +15,17 @@ import { HelpPanel as QoderHelpPanel } from "./qoder/HelpPanel.js";
 import { MessageList as QoderMessageList } from "./qoder/MessageList.js";
 import { SessionPicker as QoderSessionPicker } from "./qoder/SessionPicker.js";
 import { useUiStyle } from "./theme.js";
+import type { UiStyle } from "../config.js";
 
-const classicKit = {
-  ChatPage: ClassicChatPage,
-  Composer: ClassicComposer,
-  EmptyState: ClassicEmptyState,
-  FacePanel: ClassicFacePanel,
-  ForwardPanel: ClassicForwardPanel,
-  HelpPanel: ClassicHelpPanel,
-  MessageList: ClassicMessageList,
-  SessionPicker: ClassicSessionPicker,
+const codexKit = {
+  ChatPage: CodexChatPage,
+  Composer: CodexComposer,
+  EmptyState: CodexEmptyState,
+  FacePanel: CodexFacePanel,
+  ForwardPanel: CodexForwardPanel,
+  HelpPanel: CodexHelpPanel,
+  MessageList: CodexMessageList,
+  SessionPicker: CodexSessionPicker,
 };
 
 const qoderKit = {
@@ -38,9 +39,14 @@ const qoderKit = {
   SessionPicker: QoderSessionPicker,
 };
 
-export type UiKit = typeof classicKit;
+export type UiKit = typeof codexKit;
+
+const KITS: Record<UiStyle, UiKit> = {
+  codex: codexKit,
+  qoder: qoderKit,
+};
 
 export function useUiKit(): UiKit {
   const { style } = useUiStyle();
-  return style === "qoder" ? qoderKit : classicKit;
+  return KITS[style];
 }

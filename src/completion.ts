@@ -56,7 +56,7 @@ const COMMAND_HINTS: Record<typeof COMPLETABLE_COMMANDS[number], { args?: string
   "/echo": { description: "复读群内最近的重复消息" },
   "/forward": { args: "<消息ID>", description: "查看合并转发内容" },
   "/reply": { args: "<消息ID>", description: "设置当前会话的回复目标" },
-  "/ui": { args: "[classic|qoder]", description: "查看或切换终端 UI 风格" },
+  "/ui": { args: "[codex|qoder]", description: "查看或切换终端 UI 风格" },
   "/reload": { description: "重新加载账号和会话列表" },
   "/help": { description: "查看命令和快捷键" },
   "/exit": { description: "退出程序" },
@@ -77,8 +77,8 @@ const COMMANDS_WITH_ARGUMENTS = new Set([
 /** Fixed argument vocabularies completed after the command name. */
 const COMMAND_ARGUMENT_VALUES: Record<string, { value: string; description: string }[]> = {
   "/ui": [
-    { value: "classic", description: "原灰底块风格" },
-    { value: "qoder", description: "黑底绿色 Qoder 风格" },
+    { value: "codex", description: "Codex CLI 风格：灰底提示块" },
+    { value: "qoder", description: "Qoder CLI 风格：黑底绿色强调" },
   ],
   "/images": [
     { value: "off", description: "图片压缩为 [image]" },

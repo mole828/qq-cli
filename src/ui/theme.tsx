@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useState } from "react";
-import { parseUiStyle, type UiStyle } from "../config.js";
+import { DEFAULT_UI_STYLE, parseUiStyle, type UiStyle } from "../config.js";
 import { writeUiStyleConfig } from "../ui-config.js";
 
 export type { UiStyle };
@@ -9,7 +9,7 @@ export function resolveUiStyle(
   env: string | undefined,
   persisted: string | undefined
 ): UiStyle {
-  return parseUiStyle(flag) ?? parseUiStyle(env) ?? parseUiStyle(persisted) ?? "classic";
+  return parseUiStyle(flag) ?? parseUiStyle(env) ?? parseUiStyle(persisted) ?? DEFAULT_UI_STYLE;
 }
 
 interface ThemeContextValue {
@@ -18,12 +18,12 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  style: "classic",
+  style: DEFAULT_UI_STYLE,
   setStyle: () => {},
 });
 
 export function ThemeProvider({
-  initialStyle = "classic",
+  initialStyle = DEFAULT_UI_STYLE,
   children,
 }: {
   initialStyle?: UiStyle;

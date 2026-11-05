@@ -14,7 +14,7 @@ export const HELP_ROWS = [
   ["/forward <message-id>", "Inspect a merged forward message"],
   ["Tab · Enter", "Select and open nested forward nodes"],
   ["/reply <msgId>", "Set the current session's reply target"],
-  ["/ui [classic|qoder]", "Switch the terminal UI style"],
+  ["/ui [codex|qoder]", "Switch the terminal UI style"],
   ["/reload", "Reload account info and session index"],
   ["/help", "Show this command panel"],
   ["Tab / Enter", "Accept completion; commands, sessions, IDs, audio paths"],

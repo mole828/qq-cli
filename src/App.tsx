@@ -52,7 +52,9 @@ import {
   getInitialImageMode,
   getInitialMessageGap,
   parseImageMode,
+  nextUiStyle,
   parseUiStyle,
+  UI_STYLES,
 } from "./config.js";
 import {
   compactMessage,
@@ -2031,10 +2033,10 @@ export function App({ resumeSession = null, onSessionChange }: AppProps = {}) {
         const normalized = args.trim().toLowerCase();
         const next = normalized
           ? parseUiStyle(normalized)
-          : uiStyle === "classic" ? "qoder" : "classic";
+          : nextUiStyle(uiStyle);
         setInputText("");
         if (!next) {
-          setStatusMsg("Usage: /ui classic|qoder");
+          setStatusMsg(`Usage: /ui ${UI_STYLES.join("|")}`);
           break;
         }
         setUiStyle(next);

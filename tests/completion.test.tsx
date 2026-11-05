@@ -76,7 +76,7 @@ test("session candidates search by name or ID and insert a typed canonical targe
 test("fixed-vocabulary command arguments complete for ui, images, and mention", () => {
   assert.deepEqual(
     getCommandCompletions("/ui ", [], [], null).map((item) => item.value),
-    ["/ui classic", "/ui qoder"]
+    ["/ui codex", "/ui qoder"]
   );
   assert.deepEqual(
     getCommandCompletions("/ui q", [], [], null).map((item) => item.value),
@@ -90,7 +90,7 @@ test("fixed-vocabulary command arguments complete for ui, images, and mention", 
     getCommandCompletions("/mention d", [], [], null).map((item) => item.value),
     ["/mention direct"]
   );
-  assert.deepEqual(getCommandCompletions("/ui classic extra", [], [], null), []);
+  assert.deepEqual(getCommandCompletions("/ui codex extra", [], [], null), []);
   // Exact arguments disappear from the list so Enter executes the command.
   assert.deepEqual(getCommandCompletions("/mention off", [], [], null), []);
   assert.deepEqual(getCommandCompletions("/ui qoder", [], [], null), []);
@@ -99,6 +99,6 @@ test("fixed-vocabulary command arguments complete for ui, images, and mention", 
 test("ui command name completes with an argument space", () => {
   assert.deepEqual(
     getCommandCompletions("/u", [], [], null),
-    [{ value: "/ui ", label: "/ui [classic|qoder]", description: "查看或切换终端 UI 风格" }]
+    [{ value: "/ui ", label: "/ui [codex|qoder]", description: "查看或切换终端 UI 风格" }]
   );
 });
