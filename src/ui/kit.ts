@@ -22,6 +22,14 @@ import { ForwardPanel as ClaudeCodeForwardPanel } from "./claude_code/ForwardPan
 import { HelpPanel as ClaudeCodeHelpPanel } from "./claude_code/HelpPanel.js";
 import { MessageList as ClaudeCodeMessageList } from "./claude_code/MessageList.js";
 import { SessionPicker as ClaudeCodeSessionPicker } from "./claude_code/SessionPicker.js";
+import { ChatPage as AgyChatPage } from "./agy/ChatPage.js";
+import { Composer as AgyComposer } from "./agy/Composer.js";
+import { EmptyState as AgyEmptyState } from "./agy/EmptyState.js";
+import { FacePanel as AgyFacePanel } from "./agy/FacePanel.js";
+import { ForwardPanel as AgyForwardPanel } from "./agy/ForwardPanel.js";
+import { HelpPanel as AgyHelpPanel } from "./agy/HelpPanel.js";
+import { MessageList as AgyMessageList } from "./agy/MessageList.js";
+import { SessionPicker as AgySessionPicker } from "./agy/SessionPicker.js";
 import { useUiStyle } from "./theme.js";
 import type { UiStyle } from "../config.js";
 
@@ -58,12 +66,24 @@ const claudeCodeKit = {
   SessionPicker: ClaudeCodeSessionPicker,
 };
 
+const agyKit = {
+  ChatPage: AgyChatPage,
+  Composer: AgyComposer,
+  EmptyState: AgyEmptyState,
+  FacePanel: AgyFacePanel,
+  ForwardPanel: AgyForwardPanel,
+  HelpPanel: AgyHelpPanel,
+  MessageList: AgyMessageList,
+  SessionPicker: AgySessionPicker,
+};
+
 export type UiKit = typeof codexKit;
 
 const KITS: Record<UiStyle, UiKit> = {
   codex: codexKit,
   qoder: qoderKit,
   claude_code: claudeCodeKit,
+  agy: agyKit,
 };
 
 export function useUiKit(): UiKit {

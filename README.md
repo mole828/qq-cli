@@ -110,27 +110,28 @@ QQ_CLI_IMAGE_MODE=inline npm run dev
 
 消息之间默认不留空行。需要恢复更松散的间距时，可以设置 `QQ_CLI_MESSAGE_GAP=1`。
 
-qq-cli 提供三套可切换的终端 UI，分别模仿常见的 AI 编程 CLI：
+qq-cli 提供四套可切换的终端 UI，分别模仿常见的 AI 编程 CLI：
 
 | 风格 | 外观 |
 | --- | --- |
-| `codex`（默认） | 仿 Codex CLI：自己的消息为 `›` 灰底提示块，其他消息为 `•` 列表 |
+| `codex` | 仿 Codex CLI：自己的消息为 `›` 灰底提示块，其他消息为 `•` 列表 |
 | `qoder` | 仿 Qoder CLI：黑底、绿色强调、`>` 提示符、无背景色块 |
 | `claude_code` | 仿 Claude Code：橙色强调、圆角输入框；他人消息显示为 `● 名字(#id, 时间)` 加 `⎿` 正文，自己的消息为灰色 `> 正文` |
+| `agy`（默认） | 仿 Antigravity CLI：彩虹像素 A 欢迎标、蓝金绿配色、上下分割线输入框；自己的消息为蓝色 `> 正文`，他人消息显示为绿色 `●` + 金色名字 `(#id · 时间)` 加缩进正文 |
 
-旧配置中的 `classic` 会被识别为 `codex`；`claude-code`、`claude` 等同于 `claude_code`。通过 `/ui` 命令即时切换并写入 `~/.qq-cli/config.json`；启动时优先级为 `--ui` 参数 > `QQ_CLI_UI` 环境变量 > 配置文件 > `codex`：
+旧配置中的 `classic` 会被识别为 `codex`；`claude-code`、`claude` 等同于 `claude_code`；`antigravity`、`antigravity-cli` 等同于 `agy`。通过 `/ui` 命令即时切换并写入 `~/.qq-cli/config.json`；启动时优先级为 `--ui` 参数 > `QQ_CLI_UI` 环境变量 > 配置文件 > `agy`：
 
 ```bash
-QQ_CLI_UI=claude_code npm run dev
-npm run dev -- --ui qoder
+QQ_CLI_UI=agy npm run dev
+npm run dev -- --ui agy
 ```
 
 ```text
-/ui               # 按 codex → qoder → claude_code 循环切换
-/ui claude_code   # 直接指定风格
+/ui               # 按 codex → qoder → claude_code → agy 循环切换
+/ui agy           # 直接指定风格
 ```
 
-Claude Code 原版的消息块之间有空行，想更像的话可以搭配 `QQ_CLI_MESSAGE_GAP=1` 使用。
+Claude Code 和 Antigravity CLI 原版的消息块之间有空行，想更像的话可以搭配 `QQ_CLI_MESSAGE_GAP=1` 使用。
 
 如果在 cmux workspace 中运行，qq-cli 会把当前会话最新的一条消息写入 workspace description，显示在 cmux 侧栏标题下方；默认只在收到明确提及当前账号的消息时调用 `cmux notify` 发送提醒，`@全体成员` 不会触发。第一行显示会话和发送者，第二行开始显示压缩后的正文。短时间内连续到达的消息会合并，只保留最后一条待写入内容；正文最多保留约 512 个终端单元格，cmux description 最多显示 12 行。默认自动检测 cmux；需要关闭整个 cmux 集成时可以设置：
 
@@ -224,7 +225,7 @@ NapCat 的配置、插件和 QQ 登录数据会分别保存在：
 | `/audio <path>` 或 `/record <path>` | 发送独立语音消息；支持 `~`、相对路径、`file://` 和 Tab 补全 |
 | `/echo` | 在当前群聊最近 10 条消息中找到最新的重复消息并发送 |
 | `/reply <msgId>` | 设置当前会话的回复目标；消息头会显示可引用的 `#msgId` |
-| `/ui [codex\|qoder\|claude_code]` | 查看或切换终端 UI 风格，选择会持久化到 `~/.qq-cli/config.json` |
+| `/ui [codex\|qoder\|claude_code\|agy]` | 查看或切换终端 UI 风格，选择会持久化到 `~/.qq-cli/config.json` |
 | `/reload` | 重新加载登录信息、好友列表和群列表 |
 | `/help` | 打开帮助面板 |
 | `/exit`、`/quit` 或 `/q` | 正常退出 |

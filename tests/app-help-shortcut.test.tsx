@@ -32,14 +32,14 @@ test("? in an empty composer opens help, but not mid-draft", async (t) => {
     output = "";
     stdin.write("?");
     await pause();
-    assert.match(lastFrame(), /Command palette/);
+    assert.match(lastFrame(), /Command palette|Shortcuts/);
 
     stdin.write("\u001b");
     await pause();
     output = "";
     stdin.write("a?");
     await pause();
-    assert.doesNotMatch(lastFrame(), /Command palette/);
+    assert.doesNotMatch(lastFrame(), /Command palette|Shortcuts/);
     assert.match(lastFrame(), /a\?/);
   } finally {
     app.unmount();

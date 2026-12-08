@@ -89,25 +89,25 @@ if (process.argv[2] === "notify") {
     await command("/session group:100");
     await command("/session group:200");
     await receive(message(20, { segments: [{ type: "reply", data: { id: 10 } }] }));
-    assert.match(output, /1 mention/);
+    assert.match(output, /1 (?:mention|@)/);
     await waitNotifications(1);
     assert.ok(notifications()[0].includes("Sender-20 mentioned you"));
     assert.deepEqual(requests, [], "cached sender does not require get_msg");
 
     await receive(message(21, { content: "[CQ:reply,id=11]" }));
-    assert.match(output, /1 mention/);
+    assert.match(output, /1 (?:mention|@)/);
     assert.equal(notifications().length, 1, "replying to someone else does not notify");
     await receive(message(22, { senderId: 1, isMine: true, content: "[CQ:reply,id=10]" }));
     assert.equal(notifications().length, 1, "own replies do not notify");
     await receive(message(23, { content: "[CQ:reply,id=10][CQ:at,qq=1]" }));
-    assert.match(output, /2 mentions/);
+    assert.match(output, /2 (?:mentions|@)/);
     await waitNotifications(2);
 
     await receive(message(24, { content: "[CQ:reply,id=999]" }));
     assert.deepEqual(requests, ["999"]);
     resolve("999", 1);
     await pause();
-    assert.match(output, /3 mentions/);
+    assert.match(output, /3 (?:mentions|@)/);
     await waitNotifications(3);
     await receive(message(25, { content: "[CQ:reply,id=998]" }));
     resolve("998", null);
@@ -116,34 +116,34 @@ if (process.argv[2] === "notify") {
 
     await command("/mention off");
     await receive(message(26, { content: "[CQ:reply,id=10]" }));
-    assert.doesNotMatch(output, /\d+ mentions?/);
+    assert.doesNotMatch(output, /\d+ (?:mentions?|@)/);
     assert.equal(notifications().length, 3);
     await command("/mention direct");
-    assert.match(output, /4 mentions/);
+    assert.match(output, /4 (?:mentions|@)/);
     assert.equal(notifications().length, 3, "changing modes does not re-notify");
 
     await command("/mention all");
     await receive(message(27, { content: "[CQ:reply,id=10][CQ:at,qq=all]" }));
-    assert.match(output, /5 mentions/);
+    assert.match(output, /5 (?:mentions|@)/);
     await waitNotifications(4);
     await receive(message(30, { content: "[CQ:reply,id=995][CQ:at,qq=all]" }));
-    assert.match(output, /6 mentions/, "at-all does not wait for a reply lookup");
+    assert.match(output, /6 (?:mentions|@)/, "at-all does not wait for a reply lookup");
     await waitNotifications(5);
     resolve("995", 1);
     await pause();
-    assert.match(output, /6 mentions/);
+    assert.match(output, /6 (?:mentions|@)/);
     assert.equal(notifications().length, 5, "resolving the reply does not duplicate at-all notification");
     await command("/mention direct");
-    assert.match(output, /6 mentions/, "a reply to self remains a direct mention even with at-all");
+    assert.match(output, /6 (?:mentions|@)/, "a reply to self remains a direct mention even with at-all");
 
     await receive(message(28, { content: "[CQ:reply,id=997]" }));
     await command("/session group:100");
-    assert.doesNotMatch(output, /\d+ mentions?/);
+    assert.doesNotMatch(output, /\d+ (?:mentions?|@)/);
     await command("/session group:200");
     output = "";
     resolve("997", 1);
     await pause();
-    assert.doesNotMatch(output, /\d+ mentions?/);
+    assert.doesNotMatch(output, /\d+ (?:mentions?|@)/);
     assert.equal(notifications().length, 5, "a late lookup cannot restore a read mention");
 
     await receive(message(29, { content: "[CQ:reply,id=996]" }));

@@ -94,7 +94,7 @@ test("resume reopens the active session at the latest messages and handles unava
 
     accountId = 2;
     await resume();
-    assert.match(output, /Use \/session to select a session/);
+    assert.match(output, /\/session to (?:select|pick)/);
     assert.equal(historyRequests.length, 3, "a different account does not restore the previous session");
 
     await key("/session group:100");
@@ -102,7 +102,7 @@ test("resume reopens the active session at the latest messages and handles unava
     assert.match(output, /generation-5-entry-39/);
     groups = [];
     await resume();
-    assert.match(output, /Use \/session to select a session/);
+    assert.match(output, /\/session to (?:select|pick)/);
     assert.equal(historyRequests.length, 4, "a missing group does not restore the friend with the same ID");
   } finally {
     app.unmount();
