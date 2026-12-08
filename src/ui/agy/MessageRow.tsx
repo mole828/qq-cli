@@ -19,11 +19,11 @@ import { ImageStrip } from "../ImageStrip.js";
 import { MAX_BODY_LINES } from "../message-metrics.js";
 import {
   ACCENT,
-  AMBER,
-  BULLET_GLYPH,
   DIM,
   PROMPT_GLYPH,
-  SUCCESS,
+  SELECT_GLYPH,
+  SENDER,
+  TEXT,
   USER_TEXT,
 } from "./palette.js";
 
@@ -55,11 +55,12 @@ interface MessageRowProps {
 }
 
 /**
- * Renders a QQ message in Antigravity CLI (agy) style.
+ * Renders a QQ message in low-contrast Antigravity CLI (agy) style.
  *
- * Own messages mirror agy's blue user prompt (`> text`); incoming messages
- * mirror agy's tool/response blocks (`● sender (#id · hh:mm)` with green dot
- * and amber label, followed by indented white body text).
+ * Own messages mirror agy's muted blue user prompt (`> text`); incoming
+ * messages mirror agy's quiet disclosure headers (`▸ sender (#id · hh:mm)`)
+ * followed by soft off-white body text so the transcript blends into a normal
+ * terminal workspace without bright per-row accents.
  * Row heights match `getMessageRowCost`: own messages wrap at `termWidth - 6`
  * with no header; incoming messages wrap at `termWidth - 8` plus one header.
  */
@@ -107,9 +108,9 @@ export function MessageRow({
         marginBottom={messageGap}
       >
         {bodyLines.map((line, lineIndex) => (
-          <Text key={lineIndex} wrap="truncate-end">
-            <Text color={ACCENT}>{lineIndex === 0 ? `${PROMPT_GLYPH} ` : "  "}</Text>
-            <Text color={USER_TEXT}>{line}</Text>
+          <Text key={lineIndex} color={USER_TEXT} wrap="truncate-end">
+            {lineIndex === 0 ? `${PROMPT_GLYPH} ` : "  "}
+            {line}
           </Text>
         ))}
         {imageReferences.length > 0 && (
@@ -144,15 +145,15 @@ export function MessageRow({
     >
       <Box height={1} overflow="hidden">
         <Text wrap="truncate-end">
-          <Text color={selected ? ACCENT : SUCCESS}>{`${BULLET_GLYPH} `}</Text>
-          <Text bold color={selected ? ACCENT : AMBER}>
+          <Text color={selected ? ACCENT : DIM}>{`${SELECT_GLYPH} `}</Text>
+          <Text color={selected ? ACCENT : SENDER} bold={selected}>
             {truncateCells(sender, senderWidth)}
           </Text>
           <Text color={DIM}>{metaSuffix}</Text>
         </Text>
       </Box>
       {bodyLines.map((line, lineIndex) => (
-        <Text key={lineIndex} wrap="truncate-end">
+        <Text key={lineIndex} color={TEXT} wrap="truncate-end">
           {"  "}
           {line}
         </Text>

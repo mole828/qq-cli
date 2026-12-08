@@ -20,6 +20,7 @@ import {
   BORDER,
   DIM,
   ERROR,
+  FAINT,
   PROMPT_GLYPH,
   RING_GLYPH,
   SELECT_GLYPH,
@@ -213,7 +214,7 @@ export function Composer({
             onPaste={onPaste}
             focus={!helpMode && !facesMode && !forwardMode}
             placeholder={placeholder}
-            placeholderColor={DIM}
+            placeholderColor={FAINT}
             inlinePickerOpen={pickerOpen}
             width={inputWidth}
             maxRows={5}
@@ -226,7 +227,7 @@ export function Composer({
       {panel}
       <Box height={1} paddingRight={1} overflow="hidden">
         <Box width={leftWidth} flexShrink={0} overflow="hidden">
-          <Text color={replyTarget ? ACCENT : DIM} wrap="truncate-end">
+          <Text color={replyTarget ? ACCENT : FAINT} wrap="truncate-end">
             {truncateCells(footerLeft, leftWidth)}
           </Text>
         </Box>

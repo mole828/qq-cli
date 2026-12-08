@@ -117,7 +117,7 @@ qq-cli 提供四套可切换的终端 UI，分别模仿常见的 AI 编程 CLI�
 | `codex` | 仿 Codex CLI：自己的消息为 `›` 灰底提示块，其他消息为 `•` 列表 |
 | `qoder` | 仿 Qoder CLI：黑底、绿色强调、`>` 提示符、无背景色块 |
 | `claude_code` | 仿 Claude Code：橙色强调、圆角输入框；他人消息显示为 `● 名字(#id, 时间)` 加 `⎿` 正文，自己的消息为灰色 `> 正文` |
-| `agy`（默认） | 仿 Antigravity CLI：彩虹像素 A 欢迎标、蓝金绿配色、上下分割线输入框；自己的消息为蓝色 `> 正文`，他人消息显示为绿色 `●` + 金色名字 `(#id · 时间)` 加缩进正文 |
+| `agy`（默认） | 仿 Antigravity CLI：低对比暗灰正文与 `▸ 名字 (#id · 时间)` 消息头、柔和蓝 `>` 提示符、上下细分割线输入框与右下角极简状态徽章 |
 
 旧配置中的 `classic` 会被识别为 `codex`；`claude-code`、`claude` 等同于 `claude_code`；`antigravity`、`antigravity-cli` 等同于 `agy`。通过 `/ui` 命令即时切换并写入 `~/.qq-cli/config.json`；启动时优先级为 `--ui` 参数 > `QQ_CLI_UI` 环境变量 > 配置文件 > `agy`：
 

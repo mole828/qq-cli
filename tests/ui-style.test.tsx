@@ -245,7 +245,7 @@ test('agy message rows mirror the Antigravity CLI transcript layout', () => {
   const other = renderToString(
     <AgyMessageRow {...rowProps} msg={textMessage('55', 9, 'ping')} />
   ).split('\n');
-  assert.match(other[0], /^● user-9 \(#55 · \d\d:\d\d\)/);
+  assert.match(other[0], /^▸ user-9 \(#55 · \d\d:\d\d\)/);
   assert.match(other[1], /^ {2}ping/);
 });
 

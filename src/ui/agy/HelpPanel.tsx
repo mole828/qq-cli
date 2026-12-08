@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, Text } from "ink";
-import { ACCENT, AMBER, BULLET_GLYPH, DIM, SUCCESS } from "./palette.js";
+import { ACCENT, DIM, SELECT_GLYPH, TEXT } from "./palette.js";
 
 export const HELP_ROWS = [
   ["/session <name|id>", "Open the session picker or jump to one match"],
@@ -39,8 +39,8 @@ export function HelpPanel() {
   return (
     <Box flexDirection="column" paddingX={1} paddingY={1}>
       <Text>
-        <Text color={SUCCESS}>{`${BULLET_GLYPH} `}</Text>
-        <Text color={AMBER} bold>Shortcuts</Text>
+        <Text color={DIM}>{`${SELECT_GLYPH} `}</Text>
+        <Text color={TEXT} bold>Shortcuts</Text>
         <Text color={DIM}> · Esc to close</Text>
       </Text>
       <Box marginTop={1} flexDirection="column">

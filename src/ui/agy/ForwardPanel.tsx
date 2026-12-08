@@ -14,7 +14,7 @@ import {
   getForwardPanelMaxOffset,
 } from "../../forward-view.js";
 import { MessageList } from "./MessageList.js";
-import { AMBER, BULLET_GLYPH, DIM, SELECT_GLYPH, SUCCESS } from "./palette.js";
+import { AMBER, DIM, SELECT_GLYPH, TEXT } from "./palette.js";
 
 export {
   forwardNodesToMessages,
@@ -68,8 +68,8 @@ export function ForwardPanel({
   return (
     <Box flexDirection="column" height={bodyRows} overflow="hidden">
       <Box height={1} overflow="hidden">
-        <Text color={SUCCESS}>{`${BULLET_GLYPH} `}</Text>
-        <Text color={AMBER} bold>Forward</Text>
+        <Text color={DIM}>{`${SELECT_GLYPH} `}</Text>
+        <Text color={TEXT} bold>Forward</Text>
         <Text color={DIM}> ({forwardId} · {nodes?.length ?? 0} nodes)</Text>
       </Box>
       <Box height={1} overflow="hidden">

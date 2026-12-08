@@ -80,7 +80,7 @@ const COMMAND_ARGUMENT_VALUES: Record<string, { value: string; description: stri
     { value: "codex", description: "Codex CLI 风格：灰底提示块" },
     { value: "qoder", description: "Qoder CLI 风格：黑底绿色强调" },
     { value: "claude_code", description: "Claude Code 风格：橙色强调、圆角输入框" },
-    { value: "agy", description: "Antigravity CLI 风格：蓝金配色、分割线输入框" },
+    { value: "agy", description: "Antigravity CLI 风格：低对比暗灰、静谧蓝提示符与分割线输入框" },
   ],
   "/images": [
     { value: "off", description: "图片压缩为 [image]" },

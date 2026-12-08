@@ -3,7 +3,7 @@ import { Box, Text } from "ink";
 import type { ChatMessage, Contact } from "../../types.js";
 import { compactMessage } from "../../message-format.js";
 import { truncateCells } from "../../terminal-text.js";
-import { ACCENT, AMBER, BULLET_GLYPH, DIM, SELECT_GLYPH, SUCCESS } from "./palette.js";
+import { ACCENT, AMBER, DIM, SELECT_GLYPH, TEXT } from "./palette.js";
 
 interface SessionPickerProps {
   contacts: Contact[];
@@ -107,8 +107,8 @@ export function SessionPicker({
     <Box flexDirection="column" paddingX={1} paddingTop={1} flexGrow={1}>
       <Box justifyContent="space-between" marginBottom={1}>
         <Text>
-          <Text color={SUCCESS}>{`${BULLET_GLYPH} `}</Text>
-          <Text color={AMBER} bold>Select session</Text>
+          <Text color={DIM}>{`${SELECT_GLYPH} `}</Text>
+          <Text color={TEXT} bold>Select session</Text>
         </Text>
         <Text color={DIM}>
           {unreadTotal > 0 ? `${unreadTotal} unread · ` : ""}

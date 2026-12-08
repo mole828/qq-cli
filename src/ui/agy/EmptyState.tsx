@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import { Box, Text } from "ink";
 import type { Contact } from "../../types.js";
 import { truncateCells } from "../../terminal-text.js";
-import { ACCENT, BORDER, DIM, SELECT_GLYPH } from "./palette.js";
+import { ACCENT, BORDER, DIM, FAINT, SELECT_GLYPH } from "./palette.js";
 
 interface EmptyStateProps {
   activeSession: Contact | null;
@@ -11,18 +11,21 @@ interface EmptyStateProps {
   termWidth: number;
 }
 
-/** 12×10 pixel grid for the Antigravity rainbow "A" glyph, rendered in 5 half-block rows. */
+/**
+ * 12×10 pixel grid for the Antigravity "A" mark rendered in 5 half-block rows,
+ * using softened low-glare gradient tones to keep the welcome screen calm.
+ */
 const LOGO_PIXELS: ReadonlyArray<ReadonlyArray<string | null>> = [
-  [null, null, null, null, null, "#F08829", "#EE6730", null, null, null, null, null],
-  [null, null, null, null, "#D5A82B", "#F48629", "#F16731", "#ED4D33", null, null, null, null],
-  [null, null, null, "#93BB3D", "#ACAB36", "#DD8E35", "#F46F2E", "#F75F2F", "#EC4A3A", null, null, null],
-  [null, null, null, "#7BBE45", "#6AAB54", "#C68A44", "#ED6D3F", "#DD5B49", "#DC454F", null, null, null],
-  [null, null, "#71BA47", "#65BA51", "#529F84", "#5286AA", "#7768A7", "#6964BB", "#8F539E", "#91518D", null, null],
-  [null, null, "#75BE4A", "#4AB075", "#388CD9", null, null, "#4173E0", "#6563C8", "#8459AB", null, null],
-  [null, null, "#56BC71", "#3BA5A1", null, null, null, null, "#4175E7", "#6068D2", null, null],
-  [null, "#62BF89", "#57B2CF", "#3F9ED7", null, null, null, null, "#357DFA", "#4176ED", "#5A6DDD", null],
-  [null, "#60C099", "#59ADF4", null, null, null, null, null, null, "#317AFA", "#3F76F2", null],
-  ["#5CB0F3", "#59ADF4", null, null, null, null, null, null, null, null, "#3177F8", "#3679FC"],
+  [null, null, null, null, null, "#B86E2B", "#B5542E", null, null, null, null, null],
+  [null, null, null, null, "#A3832D", "#BA6C2B", "#B8552E", "#B34332", null, null, null, null],
+  [null, null, null, "#739138", "#868534", "#AA7133", "#BA5B2D", "#BC4F2E", "#B24036", null, null, null],
+  [null, null, null, "#62943E", "#578649", "#9A6E3B", "#B55A38", "#AA4C40", "#A83D45", null, null, null],
+  [null, null, "#5B913F", "#529146", "#457E6B", "#456B86", "#605584", "#565293", "#71467C", "#72446F", null, null],
+  [null, null, "#5E9442", "#40895E", "#3470A8", null, null, "#3A5EAD", "#53529D", "#694B86", null, null],
+  [null, null, "#49925C", "#36817E", null, null, null, null, "#3A60B2", "#4F55A4", null, null],
+  [null, "#51956E", "#4A8BA0", "#397DA7", null, null, null, null, "#3266C0", "#3A61B7", "#4B59AC", null],
+  [null, "#509679", "#4B88BE", null, null, null, null, null, null, "#2F64C0", "#3861BB", null],
+  ["#4D8ABD", "#4B88BE", null, null, null, null, null, null, null, null, "#2F62BE", "#3364C2"],
 ];
 
 function RainbowLogo() {
@@ -99,13 +102,13 @@ export function EmptyState({ activeSession, connected, termWidth }: EmptyStatePr
           <Text color={ACCENT} bold wrap="truncate-end">
             {truncateCells("qq-cli · agy", infoWidth)}
           </Text>
-          <Text color={DIM} wrap="truncate-end">
+          <Text color={FAINT} wrap="truncate-end">
             {truncateCells(sessionLine, infoWidth)}
           </Text>
-          <Text color={DIM} wrap="truncate-end">
+          <Text color={FAINT} wrap="truncate-end">
             {truncateCells(hintLine, infoWidth)}
           </Text>
-          <Text color={DIM} wrap="truncate-end">
+          <Text color={FAINT} wrap="truncate-end">
             {truncateCells(displayCwd(), infoWidth)}
           </Text>
         </Box>
@@ -121,7 +124,7 @@ export function EmptyState({ activeSession, connected, termWidth }: EmptyStatePr
         </Text>
         <Box flexDirection="column" paddingLeft={2}>
           {TIPS.map((tip, index) => (
-            <Text key={tip} color={DIM} wrap="truncate-end">
+            <Text key={tip} color={FAINT} wrap="truncate-end">
               {truncateCells(`${index + 1}. ${tip}`, Math.max(termWidth - 4, 10))}
             </Text>
           ))}

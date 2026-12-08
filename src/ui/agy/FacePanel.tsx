@@ -4,7 +4,7 @@ import type { ImageSourceResolver, StickerItem } from "../../types.js";
 import { truncateCells } from "../../terminal-text.js";
 import { getFacePanelLayout } from "../layout.js";
 import { ImagePreview, usePinnedImageSources } from "../ImagePreview.js";
-import { ACCENT, AMBER, BULLET_GLYPH, DIM, SELECT_GLYPH, SUCCESS } from "./palette.js";
+import { ACCENT, AMBER, DIM, SELECT_GLYPH, TEXT } from "./palette.js";
 
 const PANEL_PADDING = 2;
 const SELECTED_PREVIEW_ROWS = 5;
@@ -79,8 +79,8 @@ export function FacePanel({
     >
       <Box height={1} justifyContent="space-between" overflow="hidden">
         <Text>
-          <Text color={SUCCESS}>{`${BULLET_GLYPH} `}</Text>
-          <Text color={AMBER} bold>Faces</Text>
+          <Text color={DIM}>{`${SELECT_GLYPH} `}</Text>
+          <Text color={TEXT} bold>Faces</Text>
           <Text color={DIM}> (custom)</Text>
         </Text>
         <Text color={DIM} wrap="truncate-end">
