@@ -1,0 +1,36 @@
+services:
+  llbot:
+    image: linyuchen/llbot:latest
+    container_name: llbot
+    hostname: ${LLBOT_HOSTNAME:-ubuntu-workstation}
+    restart: unless-stopped
+    ports:
+      - "${LLBOT_BIND_HOST:-0.0.0.0}:3080:3080"
+      - "${LLBOT_BIND_HOST:-0.0.0.0}:3001:3001"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command:
+      - "--plugin"
+      - "@luckylillia-dev/plugin-nt-protocol"
+      - "--plugin"
+      - "@luckylillia-dev/plugin-onebot11"
+    environment:
+      - TZ=Asia/Shanghai
+      - WEBUI_PORT=3080
+      - NTQQ_MODE=direct
+      - NTQQ_PROTOCOL=${LLBOT_PROTOCOL:-linux}
+      - LLBOT_DEV_NAME=${LLBOT_DEV_NAME:-Ubuntu-Workstation}
+      - NTQQ_ACCOUNT=${LLBOT_ACCOUNT:-}
+      - ONEBOT_WS_HOST=0.0.0.0
+      - ONEBOT_WS_PORT=3001
+      - ONEBOT_WS_TOKEN=${ONEBOT_ACCESS_TOKEN}
+    volumes:
+      - ${LLBOT_DATA_DIR:-./.container-data/llbot/data}:/app/llbot/data:rw
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - node -e "fetch('http://127.0.0.1:'+(process.env.WEBUI_PORT||3080)).then(()=>process.exit(0),()=>process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
