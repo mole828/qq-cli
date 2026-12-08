@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="744" height="426" viewBox="0 0 744 426">
+  <rect width="744" height="426" rx="10" fill="#1C1C1C" stroke="#2F2F2F" stroke-width="1"/>
+  <circle cx="20" cy="15" r="4.5" fill="#3A3A3A"/>
+  <circle cx="35" cy="15" r="4.5" fill="#3A3A3A"/>
+  <circle cx="50" cy="15" r="4.5" fill="#3A3A3A"/>
+  <text x="372" y="19" fill="#6E6E73" font-family="Menlo, Monaco, 'SFMono-Regular', Consolas, 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="11.5" text-anchor="middle">qq-cli · claude_code</text>
+  <line x1="0" y1="30" x2="744" y2="30" stroke="#2A2A2A" stroke-width="1"/>
+  <g font-family="Menlo, Monaco, 'SFMono-Regular', Consolas, 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="13">
+    <rect x="52.0" y="348.0" width="8.4" height="20" fill="#D4D4D4" />
+    <text x="20.0" y="62.5" fill="#4eba65" xml:space="preserve">● </text>
+    <text x="36.0" y="62.5" fill="#D4D4D4" font-weight="600" xml:space="preserve">lin-dev</text>
+    <text x="92.0" y="62.5" fill="#999999" xml:space="preserve">(#4101, 14:10)</text>
+    <text x="36.0" y="82.5" fill="#999999" xml:space="preserve">⎿  </text>
+    <text x="60.0" y="82.5" fill="#D4D4D4" xml:space="preserve">早，昨晚那个构建缓存的 PR 合并了吗？</text>
+    <text x="20.0" y="122.5" fill="#999999" xml:space="preserve">&gt; 刚合了，跑了一遍全量单测都是绿的</text>
+    <text x="20.0" y="162.5" fill="#4eba65" xml:space="preserve">● </text>
+    <text x="36.0" y="162.5" fill="#D4D4D4" font-weight="600" xml:space="preserve">chen-ops</text>
+    <text x="100.0" y="162.5" fill="#999999" xml:space="preserve">(#4103, 14:12)</text>
+    <text x="36.0" y="182.5" fill="#999999" xml:space="preserve">⎿  </text>
+    <text x="60.0" y="182.5" fill="#D4D4D4" xml:space="preserve">[image] 看一下监控面板，内存曲线稳住了</text>
+    <text x="20.0" y="222.5" fill="#4eba65" xml:space="preserve">● </text>
+    <text x="36.0" y="222.5" fill="#D4D4D4" font-weight="600" xml:space="preserve">zhou</text>
+    <text x="68.0" y="222.5" fill="#999999" xml:space="preserve">(#4104, 14:13)</text>
+    <text x="36.0" y="242.5" fill="#999999" xml:space="preserve">⎿  </text>
+    <text x="60.0" y="242.5" fill="#D4D4D4" xml:space="preserve">下午发布窗口定了三点，有问题提前在群里说</text>
+    <text x="20.0" y="282.5" fill="#999999" xml:space="preserve">&gt; 收到，我这边准备好了</text>
+    <path d="M 24.0,348.0 L 24.0,342.0 Q 24.0,338.0 28.0,338.0 L 716.0,338.0 Q 720.0,338.0 720.0,342.0 L 720.0,348.0" fill="none" stroke="#888888" stroke-width="1" />
+    <line x1="24.0" y1="348.0" x2="24.0" y2="368.0" stroke="#888888" stroke-width="1" />
+    <text x="36.0" y="362.5" fill="#D4D4D4" xml:space="preserve">&gt; </text>
+    <text x="52.0" y="362.5" fill="#1C1C1C" xml:space="preserve">M</text>
+    <text x="60.0" y="362.5" fill="#999999" xml:space="preserve">essage current session</text>
+    <line x1="720.0" y1="348.0" x2="720.0" y2="368.0" stroke="#888888" stroke-width="1" />
+    <path d="M 24.0,368.0 L 24.0,374.0 Q 24.0,378.0 28.0,378.0 L 716.0,378.0 Q 720.0,378.0 720.0,374.0 L 720.0,368.0" fill="none" stroke="#888888" stroke-width="1" />
+    <text x="28.0" y="402.5" fill="#999999" xml:space="preserve">? for shortcuts</text>
+    <text x="436.0" y="402.5" fill="#999999" xml:space="preserve">2 new · 1 @ · ~/groups/backend-sync</text>
+  </g>
+</svg>

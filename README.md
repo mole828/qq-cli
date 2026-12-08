@@ -2,6 +2,8 @@
 
 一个运行在终端里的 QQ 聊天客户端，基于 OneBot v11 WebSocket 协议连接 QQ 机器人端，使用 Ink 渲染交互式 TUI。
 
+![qq-cli 默认 agy 风格预览](docs/previews/ui-agy.svg)
+
 ## 产品定位
 
 qq-cli 的界面目标是做成一个低干扰的终端消息工作台，而不是传统聊天软件。视觉方向参考 Codex、OpenCode、IRC 和日志面板：暗色、紧凑、文本优先、命令驱动，让 QQ 会话自然融入日常终端工作流。
@@ -132,6 +134,22 @@ npm run dev -- --ui agy
 ```
 
 Claude Code 和 Antigravity CLI 原版的消息块之间有空行，想更像的话可以搭配 `QQ_CLI_MESSAGE_GAP=1` 使用。
+
+### 界面预览
+
+以下预览图均基于脱敏模拟数据通过真实 Ink 组件渲染生成（可通过 `FORCE_COLOR=3 npx tsx scripts/generate-ui-previews.tsx` 重新生成）：
+
+| `agy`（默认） | `agy` 欢迎页 |
+| --- | --- |
+| ![agy 风格](docs/previews/ui-agy.svg) | ![agy 欢迎页](docs/previews/ui-agy-welcome.svg) |
+
+| `claude_code` | `qoder` |
+| --- | --- |
+| ![claude_code 风格](docs/previews/ui-claude-code.svg) | ![qoder 风格](docs/previews/ui-qoder.svg) |
+
+| `codex` | |
+| --- | --- |
+| ![codex 风格](docs/previews/ui-codex.svg) | |
 
 如果在 cmux workspace 中运行，qq-cli 会把当前会话最新的一条消息写入 workspace description，显示在 cmux 侧栏标题下方；默认只在收到明确提及当前账号的消息时调用 `cmux notify` 发送提醒，`@全体成员` 不会触发。第一行显示会话和发送者，第二行开始显示压缩后的正文。短时间内连续到达的消息会合并，只保留最后一条待写入内容；正文最多保留约 512 个终端单元格，cmux description 最多显示 12 行。默认自动检测 cmux；需要关闭整个 cmux 集成时可以设置：
 

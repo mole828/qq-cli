@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="744" height="466" viewBox="0 0 744 466">
+  <rect width="744" height="466" rx="10" fill="#1C1C1C" stroke="#2F2F2F" stroke-width="1"/>
+  <circle cx="20" cy="15" r="4.5" fill="#3A3A3A"/>
+  <circle cx="35" cy="15" r="4.5" fill="#3A3A3A"/>
+  <circle cx="50" cy="15" r="4.5" fill="#3A3A3A"/>
+  <text x="372" y="19" fill="#6E6E73" font-family="Menlo, Monaco, 'SFMono-Regular', Consolas, 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="11.5" text-anchor="middle">qq-cli · agy (welcome)</text>
+  <line x1="0" y1="30" x2="744" y2="30" stroke="#2A2A2A" stroke-width="1"/>
+  <g font-family="Menlo, Monaco, 'SFMono-Regular', Consolas, 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="13">
+    <rect x="68.0" y="68.0" width="8.3" height="20.3" fill="#ba6c2b" />
+    <rect x="76.0" y="68.0" width="8.3" height="20.3" fill="#b8552e" />
+    <rect x="52.0" y="88.0" width="8.3" height="20.3" fill="#62943e" />
+    <rect x="60.0" y="88.0" width="8.3" height="20.3" fill="#578649" />
+    <rect x="68.0" y="88.0" width="8.3" height="20.3" fill="#9a6e3b" />
+    <rect x="76.0" y="88.0" width="8.3" height="20.3" fill="#b55a38" />
+    <rect x="84.0" y="88.0" width="8.3" height="20.3" fill="#aa4c40" />
+    <rect x="92.0" y="88.0" width="8.3" height="20.3" fill="#a83d45" />
+    <rect x="44.0" y="108.0" width="8.3" height="20.3" fill="#5e9442" />
+    <rect x="52.0" y="108.0" width="8.3" height="20.3" fill="#40895e" />
+    <rect x="60.0" y="108.0" width="8.3" height="20.3" fill="#3470a8" />
+    <rect x="84.0" y="108.0" width="8.3" height="20.3" fill="#3a5ead" />
+    <rect x="92.0" y="108.0" width="8.3" height="20.3" fill="#53529d" />
+    <rect x="100.0" y="108.0" width="8.3" height="20.3" fill="#694b86" />
+    <rect x="44.0" y="128.0" width="8.3" height="20.3" fill="#4a8ba0" />
+    <rect x="52.0" y="128.0" width="8.3" height="20.3" fill="#397da7" />
+    <rect x="92.0" y="128.0" width="8.3" height="20.3" fill="#3266c0" />
+    <rect x="100.0" y="128.0" width="8.3" height="20.3" fill="#3a61b7" />
+    <rect x="36.0" y="148.0" width="8.3" height="20.3" fill="#4b88be" />
+    <rect x="108.0" y="148.0" width="8.3" height="20.3" fill="#2f62be" />
+    <rect x="36.0" y="388.0" width="8.4" height="20" fill="#D4D4D4" />
+    <rect x="60.0" y="78.0" width="8.3" height="10.3" fill="#a3832d" />
+    <rect x="68.0" y="68.0" width="8.3" height="10.3" fill="#b86e2b" />
+    <rect x="76.0" y="68.0" width="8.3" height="10.3" fill="#b5542e" />
+    <rect x="84.0" y="78.0" width="8.3" height="10.3" fill="#b34332" />
+    <text x="148.0" y="82.5" fill="#4b7ec2" font-weight="600" xml:space="preserve">qq-cli · agy</text>
+    <rect x="52.0" y="88.0" width="8.3" height="10.3" fill="#739138" />
+    <rect x="60.0" y="88.0" width="8.3" height="10.3" fill="#868534" />
+    <rect x="68.0" y="88.0" width="8.3" height="10.3" fill="#aa7133" />
+    <rect x="76.0" y="88.0" width="8.3" height="10.3" fill="#ba5b2d" />
+    <rect x="84.0" y="88.0" width="8.3" height="10.3" fill="#bc4f2e" />
+    <rect x="92.0" y="88.0" width="8.3" height="10.3" fill="#b24036" />
+    <text x="148.0" y="102.5" fill="#5a5a60" xml:space="preserve">OneBot v11 · online</text>
+    <rect x="44.0" y="108.0" width="8.3" height="10.3" fill="#5b913f" />
+    <rect x="52.0" y="108.0" width="8.3" height="10.3" fill="#529146" />
+    <rect x="60.0" y="108.0" width="8.3" height="10.3" fill="#457e6b" />
+    <rect x="68.0" y="108.0" width="8.3" height="10.3" fill="#456b86" />
+    <rect x="76.0" y="108.0" width="8.3" height="10.3" fill="#605584" />
+    <rect x="84.0" y="108.0" width="8.3" height="10.3" fill="#565293" />
+    <rect x="92.0" y="108.0" width="8.3" height="10.3" fill="#71467c" />
+    <rect x="100.0" y="108.0" width="8.3" height="10.3" fill="#72446f" />
+    <text x="148.0" y="122.5" fill="#5a5a60" xml:space="preserve">/session to pick · /help for commands</text>
+    <rect x="36.0" y="138.0" width="8.3" height="10.3" fill="#51956e" />
+    <rect x="44.0" y="128.0" width="8.3" height="10.3" fill="#49925c" />
+    <rect x="52.0" y="128.0" width="8.3" height="10.3" fill="#36817e" />
+    <rect x="92.0" y="128.0" width="8.3" height="10.3" fill="#3a60b2" />
+    <rect x="100.0" y="128.0" width="8.3" height="10.3" fill="#4f55a4" />
+    <rect x="108.0" y="138.0" width="8.3" height="10.3" fill="#4b59ac" />
+    <text x="148.0" y="142.5" fill="#5a5a60" xml:space="preserve">~/repo/qq-cli</text>
+    <rect x="28.0" y="158.0" width="8.3" height="10.3" fill="#4d8abd" />
+    <rect x="36.0" y="148.0" width="8.3" height="10.3" fill="#509679" />
+    <rect x="44.0" y="148.0" width="8.3" height="10.3" fill="#4b88be" />
+    <rect x="100.0" y="148.0" width="8.3" height="10.3" fill="#2f64c0" />
+    <rect x="108.0" y="148.0" width="8.3" height="10.3" fill="#3861bb" />
+    <rect x="116.0" y="158.0" width="8.3" height="10.3" fill="#3364c2" />
+    <line x1="28.0" y1="198.0" x2="460.0" y2="198.0" stroke="#383838" stroke-width="1" />
+    <text x="28.0" y="242.5" fill="#76767c" xml:space="preserve">▸ Tips for getting started</text>
+    <text x="44.0" y="262.5" fill="#5a5a60" xml:space="preserve">1. Run /session to open a session, or /contacts to search</text>
+    <text x="44.0" y="282.5" fill="#5a5a60" xml:space="preserve">2. Use @ to mention, Ctrl+F for faces, Shift+Tab for images</text>
+    <text x="44.0" y="302.5" fill="#5a5a60" xml:space="preserve">3. Press ? or run /help for commands and shortcuts</text>
+    <line x1="20.0" y1="378.0" x2="724.0" y2="378.0" stroke="#383838" stroke-width="1" />
+    <text x="20.0" y="402.5" fill="#4b7ec2" xml:space="preserve">&gt; </text>
+    <text x="36.0" y="402.5" fill="#1C1C1C" xml:space="preserve">T</text>
+    <text x="44.0" y="402.5" fill="#5a5a60" xml:space="preserve">ry "/session" to pick a session</text>
+    <line x1="20.0" y1="418.0" x2="724.0" y2="418.0" stroke="#383838" stroke-width="1" />
+    <text x="20.0" y="442.5" fill="#5a5a60" xml:space="preserve">? for shortcuts</text>
+    <text x="636.0" y="442.5" fill="#9a8748" xml:space="preserve">online</text>
+    <text x="692.0" y="442.5" fill="#76767c" xml:space="preserve">· ~</text>
+  </g>
+</svg>
