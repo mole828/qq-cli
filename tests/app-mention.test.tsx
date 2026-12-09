@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { render } from "ink";
 import { App } from "../src/App.js";
-import { QQClient } from "../src/qq-client.js";
+import { createMockProtocolClient } from "./mock-protocol-client.js";
 import type { ChatMessage } from "../src/types.js";
 
 function message(id: number, overrides: Partial<ChatMessage> = {}): ChatMessage {
@@ -16,29 +16,22 @@ function message(id: number, overrides: Partial<ChatMessage> = {}): ChatMessage 
     senderName: `Sender-${id}`, content: "hello", timestamp: id * 1_000, isMine: false, ...overrides };
 }
 
-test("reply mentions use cached or fetched senders, share modes, and do not return after reading", async (t) => {
-  t.mock.method(QQClient.prototype, "connect", function (this: QQClient) {
-    (this as unknown as { onStatusCallback: (connected: boolean) => void }).onStatusCallback(true);
-  });
-  t.mock.method(QQClient.prototype, "disconnect", () => {});
-  t.mock.method(QQClient.prototype, "getSelfId", () => 1);
-  t.mock.method(QQClient.prototype, "getLoginInfo", async () => ({ user_id: 1, nickname: "Me" }));
-  t.mock.method(QQClient.prototype, "getFriendList", async () => []);
-  t.mock.method(QQClient.prototype, "getGroupList", async () => [
-    { id: 100, name: "Group One", type: "group" as const },
-    { id: 200, name: "Group Two", type: "group" as const },
-  ]);
-  t.mock.method(QQClient.prototype, "getGroupMemberList", async () => []);
-  t.mock.method(QQClient.prototype, "getRecentContactActivity", async () => []);
-  t.mock.method(QQClient.prototype, "getChatHistory", async (contact) => contact.id === 100
-    ? [message(10, { senderId: 1, isMine: true }), message(11)] : []);
+test("reply mentions use cached or fetched senders, share modes, and do not return after reading", async () => {
   let emit!: (message: ChatMessage) => void;
-  t.mock.method(QQClient.prototype, "onMessage", (callback) => { emit = callback; });
   const requests: string[] = [];
   const pending = new Map<string, (senderId: number | null) => void>();
-  t.mock.method(QQClient.prototype, "getMessageSenderId", (id) => {
-    requests.push(id);
-    return new Promise<number | null>((resolve) => pending.set(id, resolve));
+  const createClient = () => createMockProtocolClient({
+    getGroupList: async () => [
+      { id: 100, name: "Group One", type: "group" as const },
+      { id: 200, name: "Group Two", type: "group" as const },
+    ],
+    getChatHistory: async (contact) => contact.id === 100
+      ? [message(10, { senderId: 1, isMine: true }), message(11)] : [],
+    onMessageRegistered: (callback) => { emit = callback; },
+    getMessageSenderId: (id) => {
+      requests.push(id);
+      return new Promise<number | null>((resolve) => pending.set(id, resolve));
+    },
   });
   // Exercise the real cmux notification gate, replacing only its executable.
   const directory = await mkdtemp(join(tmpdir(), "qq-mention-"));
@@ -67,7 +60,7 @@ if (process.argv[2] === "notify") {
   let output = "";
   const stdout = new Writable({ write(chunk, _encoding, callback) { output += chunk.toString(); callback(); } });
   Object.assign(stdout, { columns: 100, rows: 24 });
-  const app = render(<App />, { stdin, stdout, stderr: stdout, debug: true, patchConsole: false, exitOnCtrlC: false });
+  const app = render(<App createClient={createClient} />, { stdin, stdout, stderr: stdout, debug: true, patchConsole: false, exitOnCtrlC: false });
   const pause = () => new Promise((resolve) => setTimeout(resolve, 80));
   async function waitNotifications(count: number) {
     const deadline = Date.now() + 2_000;

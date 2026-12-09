@@ -25,7 +25,11 @@ import type {
   ReplyTarget,
   StickerItem,
 } from "./types.js";
-import { QQClient } from "./qq-client.js";
+import {
+  createProtocolClient,
+  resolveProtocolConfig,
+  type ProtocolClient,
+} from "./protocol/index.js";
 import type { ResumeSession } from "./RestartOnResume.js";
 import { retainSessionMessages } from "./message-retention.js";
 import {
@@ -198,9 +202,16 @@ interface ForwardView {
 interface AppProps {
   resumeSession?: ResumeSession | null;
   onSessionChange?: (session: ResumeSession) => void;
+  protocolArg?: string;
+  createClient?: () => ProtocolClient;
 }
 
-export function App({ resumeSession = null, onSessionChange }: AppProps = {}) {
+export function App({
+  resumeSession = null,
+  onSessionChange,
+  protocolArg,
+  createClient,
+}: AppProps = {}) {
   const { columns, rows } = useWindowSize();
   const { exit } = useApp();
   const terminalInfo = useTerminalInfo();
@@ -216,7 +227,12 @@ export function App({ resumeSession = null, onSessionChange }: AppProps = {}) {
     1
   );
 
-  const qqRef = useRef<QQClient | null>(null);
+  const qqRef = useRef<ProtocolClient | null>(null);
+  const createClientRef = useRef(createClient);
+  createClientRef.current = createClient;
+  const [protocolLabel, setProtocolLabel] = useState(
+    () => resolveProtocolConfig({ protocolArg }).label
+  );
   const loadedRef = useRef(false);
   const activeSessionRef = useRef<Contact | null>(null);
   const pendingResumeSessionRef = useRef(resumeSession);
@@ -596,12 +612,13 @@ export function App({ resumeSession = null, onSessionChange }: AppProps = {}) {
     return qqRef.current?.getImageUrl(file) ?? Promise.resolve(null);
   }, []);
 
-  // ---- WebSocket connection ----
+  // ---- protocol connection ----
   useEffect(() => {
-    const client = new QQClient(
-      process.env.ONEBOT_WS_URL || "ws://localhost:3001"
-    );
+    const client = createClientRef.current
+      ? createClientRef.current()
+      : createProtocolClient({ protocolArg });
     qqRef.current = client;
+    setProtocolLabel(client.protocolLabel);
     let disposed = false;
 
     client.onStatus((status) => {
@@ -660,7 +677,12 @@ export function App({ resumeSession = null, onSessionChange }: AppProps = {}) {
         );
       };
       const replyId = getReplyMessageId(msg);
-      if (!msg.isMine && replyId !== null && !messageMentionsUser(msg, client.getSelfId())) {
+      if (
+        !msg.isMine &&
+        replyId !== null &&
+        msg.replySenderId === undefined &&
+        !messageMentionsUser(msg, client.getSelfId())
+      ) {
         const target = messagesRef.current.find((message) =>
           belongsToSession(message, messageContact) && String(message.id) === replyId
         );
@@ -669,7 +691,10 @@ export function App({ resumeSession = null, onSessionChange }: AppProps = {}) {
         } else {
           // An at-all mention can notify immediately while its reply is resolved.
           registerMention(msg);
-          void client.getMessageSenderId(replyId).then((replySenderId) => {
+          void client.getMessageSenderId(replyId, {
+            chatType: msg.chatType,
+            contactId: msg.contactId,
+          }).then((replySenderId) => {
             registerMention(replySenderId === null ? msg : { ...msg, replySenderId });
           }).catch((error: unknown) => {
             logger.warn("Failed to resolve reply mention", { messageId: replyId, error: String(error) });
@@ -715,7 +740,7 @@ export function App({ resumeSession = null, onSessionChange }: AppProps = {}) {
       disposed = true;
       client.disconnect();
     };
-  }, []);
+  }, [protocolArg]);
 
   useEffect(() => {
     if (!connected || loadedRef.current) return;
@@ -897,7 +922,7 @@ export function App({ resumeSession = null, onSessionChange }: AppProps = {}) {
 
     const client = qqRef.current;
     if (!client) {
-      setStatusMsg("Waiting for OneBot connection");
+      setStatusMsg(`Waiting for ${protocolLabel} connection`);
       return;
     }
 
@@ -973,7 +998,7 @@ export function App({ resumeSession = null, onSessionChange }: AppProps = {}) {
     const client = qqRef.current;
     if (!client || !connected) {
       setFacesLoading(false);
-      setStatusMsg("Waiting for OneBot connection");
+      setStatusMsg(`Waiting for ${protocolLabel} connection`);
       return;
     }
 
@@ -1204,7 +1229,7 @@ export function App({ resumeSession = null, onSessionChange }: AppProps = {}) {
           data: { file: audio.base64 },
         },
       ]);
-      if (messageId === null) throw new Error("OneBot rejected the message");
+      if (messageId === null) throw new Error(`${protocolLabel} rejected the message`);
 
       // Keep the local transcript compact and avoid retaining the Base64 body
       // in React state after the request has completed.
@@ -1841,7 +1866,7 @@ export function App({ resumeSession = null, onSessionChange }: AppProps = {}) {
     setStatusMsg(`Echoing #${candidate.message.id}...`);
     try {
       const messageId = await client.sendMessage("group", session.id, content);
-      if (messageId === null) throw new Error("OneBot rejected the message");
+      if (messageId === null) throw new Error(`${protocolLabel} rejected the message`);
       rememberSentMessage(
         session,
         messageId,
@@ -2128,7 +2153,7 @@ export function App({ resumeSession = null, onSessionChange }: AppProps = {}) {
         activeSession.id,
         message
       );
-      if (messageId === null) throw new Error("OneBot rejected the message");
+      if (messageId === null) throw new Error(`${protocolLabel} rejected the message`);
       setInputText("");
       setReplyTarget(null);
       setStatusMsg("");
@@ -2186,6 +2211,7 @@ export function App({ resumeSession = null, onSessionChange }: AppProps = {}) {
           inlinePickerHighlight,
           inlinePickerLoading,
           mentionLabels,
+          protocolLabel,
         }}
         onInputChange={handleInputChange}
         onCursorChange={handleComposerCursorChange}
@@ -2260,6 +2286,7 @@ export function App({ resumeSession = null, onSessionChange }: AppProps = {}) {
             activeSession={activeSession}
             connected={connected}
             termWidth={termWidth}
+            protocolLabel={protocolLabel}
           />
         ) : activeMessages.length > 0 ? (
           <kit.MessageList
@@ -2305,6 +2332,7 @@ export function App({ resumeSession = null, onSessionChange }: AppProps = {}) {
         inlinePickerItems={inlinePickerItems}
         inlinePickerHighlight={inlinePickerHighlight}
         inlinePickerLoading={inlinePickerLoading}
+        protocolLabel={protocolLabel}
       />
     </Box>
   );

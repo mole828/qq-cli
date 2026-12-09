@@ -9,6 +9,7 @@ interface EmptyStateProps {
   activeSession: Contact | null;
   connected: boolean;
   termWidth: number;
+  protocolLabel?: string;
 }
 
 function displayCwd() {

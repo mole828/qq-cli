@@ -1,6 +1,6 @@
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { QQClient } from "./qq-client.js";
+import { createProtocolClient, type ProtocolClient } from "./protocol/index.js";
 import type { SavedChatHistory } from "./history-file.js";
 import { getImageSource } from "./message-format.js";
 import type { ChatMessage, Contact } from "./types.js";
@@ -56,13 +56,13 @@ function withTimeout<T>(promise: Promise<T>, label: string, timeoutMs = 15_000) 
   });
 }
 
-function waitForConnection(client: QQClient) {
+function waitForConnection(client: ProtocolClient) {
   return withTimeout(new Promise<void>((resolve) => {
     client.onStatus((connected) => {
       if (connected) resolve();
     });
     client.connect();
-  }), "OneBot connection");
+  }), `${client.protocolLabel} connection`);
 }
 
 function selectGroup(groups: Contact[], query: string) {
@@ -143,7 +143,7 @@ async function main() {
   const outputPath = path.resolve(
     getOption("--output") || `.local/history/${groupQuery.replace(/[^\p{L}\p{N}._-]+/gu, "-")}.json`
   );
-  const client = new QQClient(process.env.ONEBOT_WS_URL || "ws://localhost:3001");
+  const client = createProtocolClient({ protocolArg: getOption("--protocol") });
 
   try {
     await waitForConnection(client);
@@ -152,7 +152,7 @@ async function main() {
     const contact = selectGroup(groups, groupQuery);
     const history = await withTimeout(
       client.getChatHistory(contact, count),
-      "get_group_msg_history",
+      "getChatHistory",
       30_000
     );
     if (!history) throw new Error(`History is unavailable for ${contact.name}`);

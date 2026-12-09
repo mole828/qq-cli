@@ -1,4 +1,4 @@
-import type { QQClient } from "./qq-client.js";
+import type { ProtocolClient } from "./protocol/index.js";
 import type { StickerItem } from "./types.js";
 import {
   getConfiguredCustomFaceCount,
@@ -17,16 +17,17 @@ export class CustomFaceProvider {
   readonly action = configuredCustomFaceAction();
   readonly count = getConfiguredCustomFaceCount();
 
-  async load(client: QQClient, count = this.count): Promise<StickerItem[] | null> {
+  async load(client: ProtocolClient, count = this.count): Promise<StickerItem[] | null> {
     const files = await client.getCustomFaces(count, this.action);
     if (files === null) return null;
 
+    const idPrefix = client.protocol === "milky" ? "milky-face" : this.action;
     const seen = new Set<string>();
     return files.flatMap((file, index) => {
       if (!file || seen.has(file)) return [];
       seen.add(file);
       return [{
-        id: `${this.action}:${index}`,
+        id: `${idPrefix}:${index}`,
         file,
         source: "custom" as const,
       }];

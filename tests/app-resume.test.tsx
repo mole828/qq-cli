@@ -5,7 +5,7 @@ import { PassThrough, Writable } from "node:stream";
 import { render } from "ink";
 import { App } from "../src/App.js";
 import { RestartOnResume } from "../src/RestartOnResume.js";
-import { QQClient } from "../src/qq-client.js";
+import { createMockProtocolClient } from "./mock-protocol-client.js";
 import { RESUME_GAP_MS } from "../src/resume.js";
 import type { ChatMessage, Contact } from "../src/types.js";
 
@@ -16,32 +16,32 @@ test("resume reopens the active session at the latest messages and handles unava
   let disconnections = 0;
   let groups: Contact[] = [{ id: 100, name: "Original Group", type: "group" }];
   const historyRequests: string[] = [];
-  t.mock.method(QQClient.prototype, "connect", function (this: QQClient) {
-    connections += 1;
-    (this as unknown as { onStatusCallback: (connected: boolean) => void }).onStatusCallback(true);
-  });
-  t.mock.method(QQClient.prototype, "disconnect", () => { disconnections += 1; });
-  t.mock.method(QQClient.prototype, "getSelfId", () => accountId);
-  t.mock.method(QQClient.prototype, "getLoginInfo", async () => ({ user_id: accountId, nickname: "Me" }));
-  // Same ID in both lists ensures restoration matches the session type too.
-  t.mock.method(QQClient.prototype, "getFriendList", async () => [
-    { id: 100, name: "Other Friend", type: "friend" as const },
-  ]);
-  t.mock.method(QQClient.prototype, "getGroupList", async () => groups);
-  t.mock.method(QQClient.prototype, "getGroupMemberList", async () => []);
-  t.mock.method(QQClient.prototype, "getRecentContactActivity", async () => []);
-  t.mock.method(QQClient.prototype, "getChatHistory", async (contact) => {
-    historyRequests.push(`${contact.type}:${contact.id}`);
-    return Array.from({ length: 40 }, (_, index): ChatMessage => ({
-      id: connections * 100 + index,
-      contactId: contact.id,
-      chatType: contact.type === "group" ? "group" : "private",
-      senderId: 2,
-      senderName: "Sender",
-      content: `generation-${connections}-entry-${index}`,
-      timestamp: index * 1_000,
-      isMine: false,
-    }));
+  const createClient = () => createMockProtocolClient({
+    connect: (emitStatus) => {
+      connections += 1;
+      emitStatus(true);
+    },
+    disconnect: () => { disconnections += 1; },
+    getSelfId: () => accountId,
+    getLoginInfo: async () => ({ user_id: accountId, nickname: "Me" }),
+    // Same ID in both lists ensures restoration matches the session type too.
+    getFriendList: async () => [
+      { id: 100, name: "Other Friend", type: "friend" as const },
+    ],
+    getGroupList: async () => groups,
+    getChatHistory: async (contact) => {
+      historyRequests.push(`${contact.type}:${contact.id}`);
+      return Array.from({ length: 40 }, (_, index): ChatMessage => ({
+        id: connections * 100 + index,
+        contactId: contact.id,
+        chatType: contact.type === "group" ? "group" : "private",
+        senderId: 2,
+        senderName: "Sender",
+        content: `generation-${connections}-entry-${index}`,
+        timestamp: index * 1_000,
+        isMine: false,
+      }));
+    },
   });
 
   const stdin = new PassThrough();
@@ -53,7 +53,13 @@ test("resume reopens the active session at the latest messages and handles unava
   Object.assign(stdout, { columns: 100, rows: 24 });
   const app = render(
     <RestartOnResume>
-      {(resumeSession, onSessionChange) => <App resumeSession={resumeSession} onSessionChange={onSessionChange} />}
+      {(resumeSession, onSessionChange) => (
+        <App
+          resumeSession={resumeSession}
+          onSessionChange={onSessionChange}
+          createClient={createClient}
+        />
+      )}
     </RestartOnResume>,
     { stdin, stdout, stderr: stdout, debug: true, patchConsole: false, exitOnCtrlC: false }
   );

@@ -1,6 +1,6 @@
 # qq-cli
 
-一个运行在终端里的 QQ 聊天客户端，基于 OneBot v11 WebSocket 协议连接 QQ 机器人端，使用 Ink 渲染交互式 TUI。
+一个运行在终端里的 QQ 聊天客户端，默认基于 [Milky](https://milky.ntqqrev.org/) 协议（同时兼容 OneBot v11）连接 QQ 协议端，使用 Ink 渲染交互式 TUI。
 
 ![qq-cli 默认 agy 风格预览](docs/previews/ui-agy.svg)
 
@@ -20,7 +20,7 @@ qq-cli 的界面目标是做成一个低干扰的终端消息工作台，而不�
 
 ## 功能
 
-- 通过 OneBot v11 WebSocket 连接 QQ 机器人端
+- 通过统一的 `ProtocolClient` 协议层连接 QQ 协议端，将 **Milky** 作为一等公民（支持 HTTP `/api` + WebSocket / SSE `/event`），同时兼容 **OneBot v11** 正向 WebSocket
 - 加载好友列表和群列表
 - 发送私聊和群聊文本消息
 - 在群聊最近 10 条消息中检测重复内容，并通过 `/echo` 复读最新的重复消息
@@ -37,7 +37,7 @@ qq-cli 的界面目标是做成一个低干扰的终端消息工作台，而不�
 - 压缩 CQ 消息段，例如图片、回复、@、语音、视频等，避免长协议串挤压界面
 - 可选展开图片引用或在支持的终端中显示图片缩略图
 - 底部 boxed composer 输入框，适合持续对话操作
-- JSON 日志落盘，便于排查 WebSocket 和 OneBot API 问题
+- JSON 日志落盘，便于排查协议连接与 API 问题
 
 ## 技术栈
 
@@ -51,7 +51,7 @@ qq-cli 的界面目标是做成一个低干扰的终端消息工作台，而不�
 
 - Node.js 18 或更高版本
 - npm
-- 一个支持 OneBot v11 正向 WebSocket 的 QQ 机器人端，例如 NapCat
+- 一个支持 Milky（推荐，如 LLBot Milky 插件、Lagrange.Milky）或 OneBot v11 正向 WebSocket（如 NapCat、LLBot）的 QQ 协议端
 
 ## 安装
 
@@ -63,41 +63,51 @@ npm install
 
 ## 启动
 
-启动时会读取当前目录的 `.env`，已有环境变量优先。可在 `.env` 中设置 `ONEBOT_WS_URL` 和 `ONEBOT_ACCESS_TOKEN`。
+启动时会读取当前目录的 `.env`，已有环境变量优先。
 
-默认连接地址是 `ws://localhost:3001`：
+协议选择优先级：
+
+1. 启动参数 `--protocol milky` / `--protocol onebot11`（别名：`onebot`、`ob11`）
+2. 环境变量 `QQ_CLI_PROTOCOL`
+3. 若配置了 `MILKY_URL`，使用 Milky
+4. 若未配置 `MILKY_URL` 但配置了 `ONEBOT_WS_URL`，自动回退到 OneBot v11
+5. 均未配置时，默认使用 **Milky**（`http://localhost:3010`）
+
+### Milky（默认，推荐）
 
 ```bash
-npm run dev
+MILKY_URL=http://127.0.0.1:3010 MILKY_ACCESS_TOKEN=your-token npm run dev
+```
+
+默认使用 WebSocket 连接 `/event` 接收事件；如需改用 SSE：
+
+```bash
+MILKY_URL=http://127.0.0.1:3010 MILKY_EVENT_TRANSPORT=sse npm run dev
+```
+
+（Lagrange.Milky 默认端口通常为 `3000`，LLBot Milky 插件默认端口通常为 `3010`。）
+
+### OneBot v11（兼容模式）
+
+```bash
+ONEBOT_WS_URL=ws://127.0.0.1:3001 ONEBOT_ACCESS_TOKEN=your-token npm run dev
+```
+
+也可以显式指定协议：
+
+```bash
+npm run dev -- --protocol onebot11
 ```
 
 休眠恢复：应用每秒检查一次运行间隔，发现间隔达到 15 秒时，会在进程内重新启动界面和连接，重新加载会话索引。重连后会自动打开休眠前的会话，加载最近消息并展示最新位置；账号变化或原会话不在索引中时不恢复。未发送草稿、未读计数和其他内存状态仍会清空，运行时设置重新读取启动配置；历史文件模式会回到启动位置。会话仅在当前进程内保留，退出后重新启动不会恢复。长时间进程暂停或系统时间向前跳变也会触发此处理，短于 15 秒的休眠不触发。
 
-如果你的 OneBot WebSocket 地址不同：
-
-```bash
-ONEBOT_WS_URL=ws://127.0.0.1:3001 npm run dev
-```
-
-如果 OneBot 端配置了 access token：
-
-```bash
-ONEBOT_ACCESS_TOKEN=your-token npm run dev
-```
-
-自定义表情默认尝试调用 NapCat 的 `fetch_custom_face` 扩展接口。连接到提供不同接口名的适配器时，可以覆盖 action：
+自定义表情在 Milky 下自动调用标准接口 `get_custom_face_url_list`；在 OneBot v11 下默认尝试调用 NapCat 的 `fetch_custom_face` 扩展接口，连接到提供不同接口名的 OB11 适配器时可以覆盖 action：
 
 ```bash
 QQ_CLI_CUSTOM_FACE_ACTION=your_custom_face_action npm run dev
 ```
 
 自定义表情面板默认请求最多 500 个表情，并把全量表情索引写入系统临时目录；缩略图按当前页面按需加载。可以通过 `QQ_CLI_CUSTOM_FACE_COUNT` 调整请求数量；在 `/faces` 面板中执行 `/faces refresh` 会清理临时索引并重新加载。
-
-也可以组合使用：
-
-```bash
-ONEBOT_WS_URL=ws://127.0.0.1:3001 ONEBOT_ACCESS_TOKEN=your-token npm run dev
-```
 
 默认情况下图片消息仍压缩为 `[image]`。可以通过 `QQ_CLI_IMAGE_MODE` 修改图片显示模式：
 

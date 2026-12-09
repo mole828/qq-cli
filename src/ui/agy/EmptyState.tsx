@@ -9,6 +9,7 @@ interface EmptyStateProps {
   activeSession: Contact | null;
   connected: boolean;
   termWidth: number;
+  protocolLabel?: string;
 }
 
 /**
@@ -81,15 +82,20 @@ const TIPS = [
   "Press ? or run /help for commands and shortcuts",
 ];
 
-export function EmptyState({ activeSession, connected, termWidth }: EmptyStateProps) {
+export function EmptyState({
+  activeSession,
+  connected,
+  termWidth,
+  protocolLabel = "Milky",
+}: EmptyStateProps) {
   const showLogo = termWidth >= 46;
   const infoWidth = Math.max(termWidth - (showLogo ? 18 : 4), 12);
   const dividerWidth = Math.min(Math.max(termWidth - 2, 16), 54);
   const sessionLine = activeSession
     ? `${activeSession.type === "group" ? "group" : "direct"} · ${activeSession.name}`
     : connected
-    ? "OneBot v11 · online"
-    : "OneBot v11 · connecting…";
+    ? `${protocolLabel} · online`
+    : `${protocolLabel} · connecting…`;
   const hintLine = activeSession
     ? "local session is empty · type below to send"
     : "/session to pick · /help for commands";

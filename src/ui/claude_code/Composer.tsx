@@ -50,6 +50,7 @@ interface ComposerProps {
   inlinePickerItems?: InlineInsertItem[];
   inlinePickerHighlight?: number;
   inlinePickerLoading?: boolean;
+  protocolLabel?: string;
 }
 
 const TRANSIENT_STATUS = /loading|reloading|failed|unavailable|unknown|usage:|clipboard|attach|send|not found/i;
@@ -88,6 +89,7 @@ export function Composer({
   inlinePickerItems = [],
   inlinePickerHighlight = 0,
   inlinePickerLoading = false,
+  protocolLabel = "Milky",
 }: ComposerProps) {
   const panelWidth = getComposerBoxWidth(termWidth);
   const lineWidth = Math.max(termWidth - 2, 1);
@@ -127,7 +129,7 @@ export function Composer({
         text: `${SPARK_GLYPH} ${transientStatus}`,
       }
     : !connected
-    ? { color: WARN, text: `${SPARK_GLYPH} Reconnecting… (waiting for OneBot WebSocket)` }
+    ? { color: WARN, text: `${SPARK_GLYPH} Reconnecting… (waiting for ${protocolLabel})` }
     : null;
 
   // Footer: reply target or shortcut hint on the left, workspace + counters right.

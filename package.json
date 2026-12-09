@@ -1,7 +1,7 @@
 {
   "name": "qq-cli",
   "version": "1.0.0",
-  "description": "Terminal QQ chat client powered by OneBot v11",
+  "description": "Terminal QQ chat client powered by Milky and OneBot v11",
   "type": "module",
   "scripts": {
     "postinstall": "node scripts/patch-ink-caches.js",

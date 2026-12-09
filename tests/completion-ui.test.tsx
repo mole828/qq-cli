@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { PassThrough, Writable } from 'node:stream';
 import { render, renderToString } from 'ink';
 import { App } from '../src/App.js';
-import { QQClient } from '../src/qq-client.js';
+import { createMockProtocolClient } from './mock-protocol-client.js';
 import { CompletionPanel } from '../src/ui/codex/CompletionPanel.js';
 import { textWidth } from '../src/terminal-text.js';
 
@@ -19,9 +19,8 @@ test('completion panel keeps five rows and clips multiline, wide previews', () =
   for (const line of output.split('\n')) assert.ok(textWidth(line) <= 32);
 });
 
-test('App completion accepts without executing, dismisses without clearing, and navigates candidates', async (t) => {
-  t.mock.method(QQClient.prototype, 'connect', () => {});
-  t.mock.method(QQClient.prototype, 'disconnect', () => {});
+test('App completion accepts without executing, dismisses without clearing, and navigates candidates', async () => {
+  const createClient = () => createMockProtocolClient({ connect() {} });
   const stdin = new PassThrough() as PassThrough & {isTTY: boolean; setRawMode: () => void};
   Object.assign(stdin, {isTTY: true, setRawMode() {}, ref() {}, unref() {}});
   let output = '';
@@ -30,7 +29,7 @@ test('App completion accepts without executing, dismisses without clearing, and 
   const directory = await mkdtemp(join(tmpdir(), 'qq-completion-'));
   await mkdir(join(directory, 'audio folder'));
   await writeFile(join(directory, 'audio folder', 'sample.wav'), '');
-  const app = render(<App />, {stdin, stdout, stderr: stdout, debug: true, patchConsole: false, exitOnCtrlC: false});
+  const app = render(<App createClient={createClient} />, {stdin, stdout, stderr: stdout, debug: true, patchConsole: false, exitOnCtrlC: false});
   const pause = () => new Promise(resolve => setTimeout(resolve, 70));
   async function key(value: string) {output = ''; stdin.write(value); await pause();}
   try {

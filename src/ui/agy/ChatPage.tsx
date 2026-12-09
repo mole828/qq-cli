@@ -43,6 +43,7 @@ export interface ChatPageState {
   inlinePickerHighlight: number;
   inlinePickerLoading: boolean;
   mentionLabels: MentionLabelLookup;
+  protocolLabel?: string;
 }
 
 interface ChatPageProps {
@@ -146,6 +147,7 @@ export function ChatPage({
         inlinePickerItems={state.inlinePickerItems}
         inlinePickerHighlight={state.inlinePickerHighlight}
         inlinePickerLoading={state.inlinePickerLoading}
+        protocolLabel={state.protocolLabel}
       />
     </Box>
   );

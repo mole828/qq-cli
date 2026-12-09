@@ -147,7 +147,7 @@ export function getReplyMessageId(msg: ChatMessage): string | null {
   };
   for (const segment of msg.segments || []) {
     if (segment.type.toLowerCase() === "reply") {
-      const id = normalizeId(segment.data.id);
+      const id = normalizeId(segment.data.id ?? segment.data.message_seq);
       if (id !== null) return id;
     }
   }
@@ -395,6 +395,8 @@ function compactSegment(
     }
     case "face":
       return "[face]";
+    case "file":
+      return data.name ? `[file: ${data.name}]` : "[file]";
     case "forward": {
       const id = data.id || data.message_id;
       return id ? `[forward #${id}]` : "[forward]";
@@ -410,7 +412,7 @@ function replyToken(
   imageMode: ImageMode,
   mentionLabels?: MentionLabelLookup
 ) {
-  const id = data.id || data.message_id;
+  const id = data.id || data.message_id || data.message_seq;
   if (!id) return "[reply]";
 
   const target = replyLookup?.get(String(id));

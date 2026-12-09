@@ -79,6 +79,7 @@ const uiStyle = resolveUiStyle(
   process.env.QQ_CLI_UI,
   readUiStyleConfig()
 );
+const protocolArg = getOption("--protocol");
 const history = historyPath ? await readChatHistory(historyPath) : null;
 
 render(
@@ -94,7 +95,11 @@ render(
               messageGap={messageGap}
             />
           ) : (
-            <App resumeSession={resumeSession} onSessionChange={onSessionChange} />
+            <App
+              resumeSession={resumeSession}
+              onSessionChange={onSessionChange}
+              protocolArg={protocolArg}
+            />
           )}
         </ResponsivePictureProvider>
       )}

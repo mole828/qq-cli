@@ -44,6 +44,7 @@ interface ComposerProps {
   inlinePickerItems?: InlineInsertItem[];
   inlinePickerHighlight?: number;
   inlinePickerLoading?: boolean;
+  protocolLabel?: string;
 }
 
 export function Composer({

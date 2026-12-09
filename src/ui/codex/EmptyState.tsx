@@ -7,12 +7,14 @@ interface EmptyStateProps {
   activeSession: Contact | null;
   connected: boolean;
   termWidth: number;
+  protocolLabel?: string;
 }
 
 export function EmptyState({
   activeSession,
   connected,
   termWidth,
+  protocolLabel = "Milky",
 }: EmptyStateProps) {
   if (activeSession) {
     return (
@@ -36,7 +38,9 @@ export function EmptyState({
         └{" "}
         {connected
           ? "Use /session to select a session, /contacts to search, or /help."
-          : "Waiting for OneBot WebSocket. Check ONEBOT_WS_URL if this stays here."}
+          : protocolLabel === "Milky"
+            ? "Waiting for Milky connection. Check MILKY_URL if this stays here."
+            : `Waiting for ${protocolLabel} connection. Check ONEBOT_WS_URL if this stays here.`}
       </Text>
     </Box>
   );
