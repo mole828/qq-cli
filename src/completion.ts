@@ -15,6 +15,7 @@ export interface CompletionItem {
 /** Commands which can be completed at the start of the composer. */
 export const COMPLETABLE_COMMANDS = [
   "/session",
+  "/home",
   "/contacts",
   "/groups",
   "/friends",
@@ -44,6 +45,7 @@ export function isCompleteCommand(input: string) {
 
 const COMMAND_HINTS: Record<typeof COMPLETABLE_COMMANDS[number], { args?: string; description: string }> = {
   "/session": { args: "[名称|ID]", description: "切换会话；留空打开列表" },
+  "/home": { description: "返回首页并关闭当前会话" },
   "/contacts": { args: "[关键词]", description: "搜索全部会话" },
   "/groups": { args: "[关键词]", description: "搜索群会话" },
   "/friends": { args: "[关键词]", description: "搜索好友会话" },

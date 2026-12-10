@@ -3,6 +3,7 @@ import { Box, Text } from "ink";
 
 export const HELP_ROWS = [
   ["/session <name|id>", "Open the session picker or jump to one match"],
+  ["/home", "Return to the home screen and close the active session"],
   ["/contacts [query]", "Search all indexed sessions"],
   ["/groups [query]", "Search channel sessions"],
   ["/friends [query]", "Search direct sessions"],

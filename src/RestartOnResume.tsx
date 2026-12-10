@@ -12,7 +12,7 @@ export interface ResumeSession {
 interface RestartOnResumeProps {
   children: (
     session: ResumeSession | null,
-    onSessionChange: (session: ResumeSession) => void
+    onSessionChange: (session: ResumeSession | null) => void
   ) => React.ReactNode;
 }
 

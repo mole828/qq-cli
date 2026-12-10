@@ -106,10 +106,26 @@ test("resume reopens the active session at the latest messages and handles unava
     await key("/session group:100");
     await key("\r");
     assert.match(output, /generation-5-entry-39/);
+    await key("/home extra");
+    await key("\r");
+    assert.match(output, /Usage: \/home/);
+    assert.match(output, /generation-5-entry-39/, "invalid /home arguments keep the active session open");
+
+    await key("/home");
+    await key("\r");
+    assert.match(output, /\/session to (?:select|pick)/);
+    assert.doesNotMatch(output, /generation-5-entry-39/);
+    await resume();
+    assert.match(output, /\/session to (?:select|pick)/);
+    assert.equal(historyRequests.length, 4, "resuming after /home stays on the home screen");
+
+    await key("/session group:100");
+    await key("\r");
+    assert.match(output, /generation-6-entry-39/);
     groups = [];
     await resume();
     assert.match(output, /\/session to (?:select|pick)/);
-    assert.equal(historyRequests.length, 4, "a missing group does not restore the friend with the same ID");
+    assert.equal(historyRequests.length, 5, "a missing group does not restore the friend with the same ID");
   } finally {
     app.unmount();
     stdin.destroy();

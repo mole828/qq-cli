@@ -201,7 +201,7 @@ interface ForwardView {
 
 interface AppProps {
   resumeSession?: ResumeSession | null;
-  onSessionChange?: (session: ResumeSession) => void;
+  onSessionChange?: (session: ResumeSession | null) => void;
   protocolArg?: string;
   createClient?: () => ProtocolClient;
 }
@@ -1632,6 +1632,31 @@ export function App({
 
   });
 
+  function handleHome() {
+    pendingResumeSessionRef.current = null;
+    const previous = activeSessionRef.current;
+    if (previous) {
+      historyPaginationRef.current.reset(sessionKey(previous));
+      unboundedHistorySessionsRef.current.delete(retentionSessionKey(previous));
+      storeMessages(messagesRef.current);
+    }
+    setHelpMode(false);
+    closeForward();
+    closeFaces();
+    closeModal();
+    setCompletionDismissed(null);
+    setInlinePickerDismissed(null);
+    scrollInteractionRef.current += 1;
+    setMessageScrollOffsetValue(0);
+    setReplyTarget(null);
+    setInputText("");
+    activeSessionRef.current = null;
+    setActiveSession(null);
+    onSessionChange?.(null);
+    cmuxPreviewRef.current?.clear();
+    setStatusMsg("");
+  }
+
   function handleSession(contact: Contact) {
     if (contactsRef.current.some((item) => sessionKey(item) === sessionKey(contact))) {
       pendingResumeSessionRef.current = null;
@@ -2079,6 +2104,15 @@ export function App({
         }
         setUiStyle(next);
         setStatusMsg(`UI style ${next}`);
+        break;
+      }
+      case "/home": {
+        if (args.trim()) {
+          setInputText("");
+          setStatusMsg("Usage: /home");
+          break;
+        }
+        handleHome();
         break;
       }
       case "/reload":

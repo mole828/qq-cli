@@ -30,6 +30,10 @@ test("command completion filters names and adds argument spacing selectively", (
     getCommandCompletions("/he", [], [], null),
     [{ value: "/help", label: "/help", description: "查看命令和快捷键" }]
   );
+  assert.deepEqual(
+    getCommandCompletions("/ho", [], [], null),
+    [{ value: "/home", label: "/home", description: "返回首页并关闭当前会话" }]
+  );
 });
 
 test("reply candidates are scoped, exclude own messages, deduplicate IDs, and preview content", () => {
