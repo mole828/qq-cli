@@ -84,7 +84,7 @@ if (process.argv[2] === "notify") {
     await receive(message(20, { segments: [{ type: "reply", data: { id: 10 } }] }));
     assert.match(output, /1 (?:mention|@)/);
     await waitNotifications(1);
-    assert.ok(notifications()[0].includes("Sender-20 mentioned you"));
+    assert.ok(notifications()[0].includes("Sender-20 replied to you"));
     assert.deepEqual(requests, [], "cached sender does not require get_msg");
 
     await receive(message(21, { content: "[CQ:reply,id=11]" }));
@@ -95,6 +95,7 @@ if (process.argv[2] === "notify") {
     await receive(message(23, { content: "[CQ:reply,id=10][CQ:at,qq=1]" }));
     assert.match(output, /2 (?:mentions|@)/);
     await waitNotifications(2);
+    assert.ok(notifications()[1].includes("Sender-23 mentioned you"));
 
     await receive(message(24, { content: "[CQ:reply,id=999]" }));
     assert.deepEqual(requests, ["999"]);
@@ -102,6 +103,7 @@ if (process.argv[2] === "notify") {
     await pause();
     assert.match(output, /3 (?:mentions|@)/);
     await waitNotifications(3);
+    assert.ok(notifications()[2].includes("Sender-24 replied to you"));
     await receive(message(25, { content: "[CQ:reply,id=998]" }));
     resolve("998", null);
     await pause();
@@ -119,9 +121,11 @@ if (process.argv[2] === "notify") {
     await receive(message(27, { content: "[CQ:reply,id=10][CQ:at,qq=all]" }));
     assert.match(output, /5 (?:mentions|@)/);
     await waitNotifications(4);
+    assert.ok(notifications()[3].includes("Sender-27 replied to you"));
     await receive(message(30, { content: "[CQ:reply,id=995][CQ:at,qq=all]" }));
     assert.match(output, /6 (?:mentions|@)/, "at-all does not wait for a reply lookup");
     await waitNotifications(5);
+    assert.ok(notifications()[4].includes("Sender-30 mentioned @all"));
     resolve("995", 1);
     await pause();
     assert.match(output, /6 (?:mentions|@)/);

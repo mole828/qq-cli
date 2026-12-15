@@ -5,7 +5,11 @@ import type {
   MessageSegment,
 } from "./types.js";
 import type { ImageMode } from "./config.js";
-import { isWebUrl, terminalLink } from "./terminal-text.js";
+import {
+  isWebUrl,
+  stripUnsafeTerminalControls,
+  terminalLink,
+} from "./terminal-text.js";
 
 import { getImageFormat } from "./image-format.js";
 
@@ -164,15 +168,13 @@ export function getReplyMessageId(msg: ChatMessage): string | null {
   return null;
 }
 
-export function messageMentionsUser(
+export type MentionReason = "at" | "reply" | "at_all";
+
+function messageHasAtTarget(
   msg: ChatMessage,
   selfId: number,
-  options?: { includeAll?: boolean }
+  includeAll: boolean
 ) {
-  if (!Number.isFinite(selfId) || selfId <= 0) return false;
-  if (msg.replySenderId === selfId) return true;
-  const includeAll = options?.includeAll ?? false;
-
   const structuredMention = msg.segments?.some((segment) => {
     const type = segment.type.toLowerCase();
     if (
@@ -190,8 +192,30 @@ export function messageMentionsUser(
     rawMessageMentionsUser(msg.content, selfId, includeAll);
 }
 
+export function getMessageMentionReason(
+  msg: ChatMessage,
+  selfId: number,
+  options?: { includeAll?: boolean }
+): MentionReason | null {
+  if (!Number.isFinite(selfId) || selfId <= 0) return null;
+  if (messageHasAtTarget(msg, selfId, false)) return "at";
+  if (msg.replySenderId === selfId) return "reply";
+  if (options?.includeAll && messageHasAtTarget(msg, selfId, true)) {
+    return "at_all";
+  }
+  return null;
+}
+
+export function messageMentionsUser(
+  msg: ChatMessage,
+  selfId: number,
+  options?: { includeAll?: boolean }
+) {
+  return getMessageMentionReason(msg, selfId, options) !== null;
+}
+
 export function compactCQ(raw: string, options?: CompactOptions): string {
-  return raw.replace(
+  return stripUnsafeTerminalControls(raw).replace(
     /\[CQ:([^,\]]+)((?:,[^\]]*)?)\]/g,
     (_, type: string, attrs: string) => {
       const data = parseCQAttrs(attrs);
@@ -225,7 +249,9 @@ function resourceEntry(
 }
 
 function quoteTagValue(value: string) {
-  return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  return stripUnsafeTerminalControls(value)
+    .replace(/\\/g, "\\\\")
+    .replace(/"/g, '\\"');
 }
 
 function objectValue(value: unknown): Record<string, unknown> | null {
@@ -370,39 +396,39 @@ function compactSegment(
         ? compactCQ(data.text, { imageMode, terminalLinks, mentionLabels })
         : "";
     case "image":
-      return imageToken(data, imageMode);
+      return stripUnsafeTerminalControls(imageToken(data, imageMode));
     case "record":
       return "[voice]";
     case "video":
       return "[video]";
     case "url":
-      return resourceTag("url", data, ["url", "href", "text"]);
+      return stripUnsafeTerminalControls(resourceTag("url", data, ["url", "href", "text"]));
     case "share":
       return shareTag(data, terminalLinks);
     case "json":
       return compactNewsJson(data, terminalLinks);
     case "reply":
-      return replyToken(data, replyLookup, imageMode, mentionLabels);
+      return stripUnsafeTerminalControls(replyToken(data, replyLookup, imageMode, mentionLabels));
     case "at": {
       const qq = data.qq || (typeof rawData.qq === "number" ? String(rawData.qq) : "");
       const text = data.text?.trim();
       const label = mentionLabels?.get(qq)?.trim();
-      if (label && label !== qq) return `@${label.replace(/^@+/, "")}`;
+      if (label && label !== qq) return stripUnsafeTerminalControls(`@${label.replace(/^@+/, "")}`);
       if (text && text !== `@${qq}` && text !== qq) {
-        return text.startsWith("@") ? text : `@${text}`;
+        return stripUnsafeTerminalControls(text.startsWith("@") ? text : `@${text}`);
       }
-      return `@${qq || "user"}`;
+      return stripUnsafeTerminalControls(`@${qq || "user"}`);
     }
     case "face":
       return "[face]";
     case "file":
-      return data.name ? `[file: ${data.name}]` : "[file]";
+      return stripUnsafeTerminalControls(data.name ? `[file: ${data.name}]` : "[file]");
     case "forward": {
       const id = data.id || data.message_id;
-      return id ? `[forward #${id}]` : "[forward]";
+      return stripUnsafeTerminalControls(id ? `[forward #${id}]` : "[forward]");
     }
     default:
-      return `[${type}]`;
+      return stripUnsafeTerminalControls(`[${type}]`);
   }
 }
 
@@ -447,7 +473,8 @@ export function compactMessage(
               const id = options?.forwardSegmentId
                 ? getForwardSegmentId(seg)
                 : String(msg.id);
-              return id ? `[forward #${id}]` : "[forward]";
+              const safeId = id ? stripUnsafeTerminalControls(id) : "";
+              return safeId ? `[forward #${safeId}]` : "[forward]";
             })()
         : compactSegment(
             seg.type,

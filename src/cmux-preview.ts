@@ -7,7 +7,11 @@ import type {
   Contact,
   MentionLabelLookup,
 } from "./types.js";
-import { compactMessage, messageMentionsUser } from "./message-format.js";
+import {
+  compactMessage,
+  getMessageMentionReason,
+  type MentionReason,
+} from "./message-format.js";
 import { logger } from "./logger.js";
 import { truncateCells } from "./terminal-text.js";
 
@@ -100,6 +104,17 @@ export function formatCmuxMessagePreview(
   return `${header}\n${body}`;
 }
 
+function formatMentionSubtitle(sender: string, reason: MentionReason) {
+  switch (reason) {
+    case "reply":
+      return `${sender} replied to you`;
+    case "at_all":
+      return `${sender} mentioned @all`;
+    case "at":
+      return `${sender} mentioned you`;
+  }
+}
+
 export class CmuxPreview {
   private readonly cliPath: string | null;
   private readonly workspaceId: string;
@@ -159,6 +174,9 @@ export class CmuxPreview {
     selfId: number,
     mentionLabels?: MentionLabelLookup
   ) {
+    const reason = getMessageMentionReason(message, selfId, {
+      includeAll: this.mentionMode === "all",
+    });
     if (
       !this.enabled ||
       !this.cliPath ||
@@ -166,9 +184,7 @@ export class CmuxPreview {
       this.notificationFailed ||
       this.mentionMode === "off" ||
       message.isMine ||
-      !messageMentionsUser(message, selfId, {
-        includeAll: this.mentionMode === "all",
-      })
+      !reason
     ) {
       return;
     }
@@ -179,7 +195,7 @@ export class CmuxPreview {
       MAX_HEADER_CELLS
     );
     const subtitle = truncateCells(
-      cleanPreview(`${sender} mentioned you`),
+      cleanPreview(formatMentionSubtitle(sender, reason)),
       MAX_HEADER_CELLS
     );
     const body = truncateCells(
@@ -199,6 +215,24 @@ export class CmuxPreview {
       body,
     ];
     if (this.workspaceId) args.push("--workspace", this.workspaceId);
+
+    logger.info("cmux mention notification sent", {
+      reason,
+      mentionMode: this.mentionMode,
+      chatType: contact.type,
+      contactId: contact.id,
+      contactName: contact.name,
+      messageId: message.id,
+      senderId: message.senderId,
+      senderName: sender,
+      ...(message.replySenderId !== undefined
+        ? { replySenderId: message.replySenderId }
+        : {}),
+      title,
+      subtitle,
+      body,
+      ...(this.workspaceId ? { workspaceId: this.workspaceId } : {}),
+    });
 
     execFile(this.cliPath, args, { env: process.env }, (error) => {
       if (!error) return;

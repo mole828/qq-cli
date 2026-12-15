@@ -1,5 +1,45 @@
+const UNSAFE_TERMINAL_CONTROLS = new RegExp(
+  [
+    // OSC sequences (e.g. OSC 9 / 99 / 777 notifications, OSC 52 clipboard, OSC 8 hyperlinks)
+    "\\u001B\\][^\\u0007\\u001B]*(?:\\u0007|\\u001B\\\\)?",
+    // DCS, SOS, PM, APC string sequences
+    "\\u001B[PX^_][^\\u001B]*(?:\\u001B\\\\)?",
+    // CSI sequences (cursor motion, screen clear, colors, etc.)
+    "\\u001B\\[[0-?]*[ -/]*[@-~]",
+    // Two-byte ESC sequences or stray ESC
+    "\\u001B[@-Z\\\\-_]|\\u001B",
+    // 8-bit C1 string / CSI sequences
+    "[\\u0090\\u0098\\u009D\\u009E\\u009F][^\\u0007\\u009C\\u001B]*(?:\\u0007|\\u009C|\\u001B\\\\)?",
+    "\\u009B[0-?]*[ -/]*[@-~]",
+    // Remaining C0 controls (BEL \u0007, NUL, BS, etc., keeping \t \n \r), DEL, and C1 controls
+    "[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F-\\u009F]",
+  ].join("|"),
+  "g"
+);
+
+// Matches only OSC 8 hyperlinks produced by terminalLink() (with optional blue/reset SGR inside).
+const SAFE_TERMINAL_LINK =
+  /\u001B\]8;;[^\u0000-\u001F\u007F-\u009F]*\u001B\\(?:\u001B\[(?:34|39)m|[^\u0000-\u001F\u007F-\u009F])*\u001B\]8;;\u001B\\/g;
+
+export function stripUnsafeTerminalControls(value: string) {
+  return value.replace(UNSAFE_TERMINAL_CONTROLS, "");
+}
+
+function sanitizePreservingSafeLinks(value: string) {
+  let offset = 0;
+  let output = "";
+
+  for (const match of value.matchAll(SAFE_TERMINAL_LINK)) {
+    output += stripUnsafeTerminalControls(value.slice(offset, match.index));
+    output += match[0];
+    offset = (match.index || 0) + match[0].length;
+  }
+
+  return output + stripUnsafeTerminalControls(value.slice(offset));
+}
+
 export function singleLine(value: string) {
-  return value.replace(/\s+/g, " ").trim();
+  return sanitizePreservingSafeLinks(value).replace(/\s+/g, " ").trim();
 }
 
 export function charWidth(char: string) {
@@ -113,22 +153,28 @@ export function isWebUrl(value: string) {
 }
 
 export function terminalLink(label: string, url: string, color = false) {
-  const text = color ? `${blue}${label}${defaultForeground}` : label;
-  return `${osc}8;;${url}${stringTerminator}${text}${osc}8;;${stringTerminator}`;
+  const safeLabel = stripUnsafeTerminalControls(label);
+  const safeUrl = stripUnsafeTerminalControls(url);
+  const text = color ? `${blue}${safeLabel}${defaultForeground}` : safeLabel;
+  return `${osc}8;;${safeUrl}${stringTerminator}${text}${osc}8;;${stringTerminator}`;
 }
 
 export function linkifyUrls(value: string) {
-  const hyperlink = /\u001B\]8;;[^\u001B]*\u001B\\[\s\S]*?\u001B\]8;;\u001B\\/g;
   let offset = 0;
   let output = "";
 
-  for (const match of value.matchAll(hyperlink)) {
-    output += linkifyPlainUrls(value.slice(offset, match.index));
+  for (const match of value.matchAll(SAFE_TERMINAL_LINK)) {
+    output += linkifyPlainUrls(
+      stripUnsafeTerminalControls(value.slice(offset, match.index))
+    );
     output += match[0];
     offset = (match.index || 0) + match[0].length;
   }
 
-  return output + linkifyPlainUrls(value.slice(offset));
+  return (
+    output +
+    linkifyPlainUrls(stripUnsafeTerminalControls(value.slice(offset)))
+  );
 }
 
 function linkifyPlainUrls(value: string) {
