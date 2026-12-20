@@ -126,6 +126,15 @@ test("MilkyClient communicates over HTTP /api and WebSocket /event with Bearer a
                 { group_id: 30003, group_name: "Dev Group", remark: "" },
               ],
             });
+          case "get_peer_pins":
+            return ok({
+              friends: [
+                { user_id: 20002, nickname: "BobNick", remark: "BobRemark" },
+              ],
+              groups: [
+                { group_id: 30003, group_name: "Dev Group", remark: "" },
+              ],
+            });
           case "get_group_member_list":
             return ok({
               members: [
@@ -313,6 +322,12 @@ test("MilkyClient communicates over HTTP /api and WebSocket /event with Bearer a
 
     const faces = await client.getCustomFaces(1);
     assert.deepEqual(faces, ["https://face.example.com/1.gif"]);
+
+    const pinned = await client.getPinnedContacts();
+    assert.deepEqual(pinned, [
+      { id: 20002, name: "BobRemark", type: "friend", remark: "BobRemark" },
+      { id: 30003, name: "Dev Group", type: "group", group_id: 30003 },
+    ]);
 
     assert.deepEqual(await client.getRecentContactActivity(10), []);
 

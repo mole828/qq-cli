@@ -341,6 +341,7 @@ export class MilkyClient implements ProtocolClient {
   readonly protocolLabel = "Milky";
   readonly capabilities: ProtocolCapabilities = {
     recentContacts: false,
+    pinnedContacts: true,
     customFaces: true,
   };
 
@@ -978,6 +979,54 @@ export class MilkyClient implements ProtocolClient {
     logger.info("Milky group member list loaded", {
       group_id: groupId,
       count: list.length,
+    });
+    return list;
+  }
+
+  async getPinnedContacts(): Promise<Contact[]> {
+    const res = await this.callApi("get_peer_pins", {});
+    if (res.status !== "ok" || !isRecord(res.data)) {
+      logger.warn("Milky pinned contacts unavailable", {
+        retcode: res.retcode,
+      });
+      return [];
+    }
+
+    const rawFriends = Array.isArray(res.data.friends) ? res.data.friends : [];
+    const rawGroups = Array.isArray(res.data.groups) ? res.data.groups : [];
+    const friends = rawFriends.flatMap((entry) => {
+      if (!isRecord(entry)) return [];
+      const id = positiveInt(entry.user_id);
+      if (id === null) return [];
+      const nickname = normalizeDisplayName(entry.nickname) || String(id);
+      const remark = normalizeDisplayName(entry.remark);
+      return [{
+        id,
+        name: remark || nickname,
+        type: "friend" as const,
+        ...(remark ? { remark } : {}),
+      }];
+    });
+    const groups = rawGroups.flatMap((entry) => {
+      if (!isRecord(entry)) return [];
+      const id = positiveInt(entry.group_id);
+      if (id === null) return [];
+      const groupName = normalizeDisplayName(entry.group_name) || String(id);
+      const remark = normalizeDisplayName(entry.remark);
+      return [{
+        id,
+        name: remark || groupName,
+        type: "group" as const,
+        group_id: id,
+        ...(remark ? { remark } : {}),
+      }];
+    });
+
+    const list = [...friends, ...groups];
+    logger.info("Milky pinned contacts loaded", {
+      count: list.length,
+      friends: friends.length,
+      groups: groups.length,
     });
     return list;
   }

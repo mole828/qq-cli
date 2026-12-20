@@ -87,6 +87,13 @@ import {
 } from "./sticker-provider.js";
 import { CustomFaceCache } from "./face-cache.js";
 import {
+  buildPinnedOrderMap,
+  mergeRecentActivity,
+  readRecentActivity,
+  sortContactsForPicker,
+  writeRecentActivity,
+} from "./recent-activity.js";
+import {
   getMaxMessageScrollOffset,
   getMessageScrollRows,
   moveMessageScrollOffset,
@@ -204,6 +211,7 @@ interface AppProps {
   onSessionChange?: (session: ResumeSession | null) => void;
   protocolArg?: string;
   createClient?: () => ProtocolClient;
+  persistRecentActivity?: boolean;
 }
 
 export function App({
@@ -211,6 +219,7 @@ export function App({
   onSessionChange,
   protocolArg,
   createClient,
+  persistRecentActivity,
 }: AppProps = {}) {
   const { columns, rows } = useWindowSize();
   const { exit } = useApp();
@@ -259,10 +268,17 @@ export function App({
   const sessionReadVersionsRef = useRef(new Map<string, number>());
   const forwardRequestRef = useRef(0);
 
+  const shouldPersistRecentActivity = persistRecentActivity ?? !createClient;
+  const selfIdRef = useRef(0);
+  const recentActivityAtRef = useRef<Record<string, number>>({});
+  const activitySaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activityDirtyRef = useRef(false);
+
   const [connected, setConnected] = useState(false);
   const [selfId, setSelfId] = useState(0);
   const [nickname, setNickname] = useState("");
   const [contacts, setContacts] = useState<Contact[]>([]);
+  const [pinnedOrder, setPinnedOrder] = useState<Record<string, number>>({});
   const [recentActivityAt, setRecentActivityAt] = useState<
     Record<string, number>
   >({});
@@ -358,11 +374,31 @@ export function App({
   const completionEnabled = !hasComposerMedia && !inlinePickerOpen && !helpMode &&
     !modalMode && !facesMode && !forwardView && composerCursor === composerLength(composerParts);
   const audioCompletionInput = getAudioPathCompletionInput(inputText);
+  const lastMessageByContact = useMemo(() => {
+    const latest = new Map<string, ChatMessage>();
+    for (const msg of messages) {
+      const key = `${msg.chatType === "group" ? "group" : "friend"}:${msg.contactId}`;
+      const prev = latest.get(key);
+      if (!prev || msg.timestamp > prev.timestamp) {
+        latest.set(key, msg);
+      }
+    }
+    return latest;
+  }, [messages]);
+  const sortedContacts = useMemo(
+    () =>
+      sortContactsForPicker(contacts, {
+        pinnedOrder,
+        recentActivityAt,
+        lastMessageByContact,
+      }),
+    [contacts, pinnedOrder, recentActivityAt, lastMessageByContact]
+  );
   const completionItems = useMemo(() => {
     if (!completionEnabled) return [];
     if (audioCompletionInput) return audioCompletions.input === inputText ? audioCompletions.items : [];
-    return getCommandCompletions(inputText, contacts, messages, activeSession);
-  }, [completionEnabled, inputText, audioCompletions, contacts, messages, activeSession]);
+    return getCommandCompletions(inputText, sortedContacts, messages, activeSession);
+  }, [completionEnabled, inputText, audioCompletions, sortedContacts, messages, activeSession]);
   const completionOpen = completionEnabled && completionDismissed !== inputText && completionItems.length > 0;
   const completionHighlight = completionSelection.input === inputText
     ? Math.min(completionSelection.index, Math.max(completionItems.length - 1, 0)) : 0;
@@ -483,6 +519,48 @@ export function App({
       )
     );
   }
+
+  function flushRecentActivity() {
+    if (activitySaveTimerRef.current) {
+      clearTimeout(activitySaveTimerRef.current);
+      activitySaveTimerRef.current = null;
+    }
+    if (!shouldPersistRecentActivity || !activityDirtyRef.current) return;
+    const accountId = selfIdRef.current;
+    if (!accountId) return;
+    activityDirtyRef.current = false;
+    writeRecentActivity(accountId, recentActivityAtRef.current);
+  }
+
+  function scheduleRecentActivitySave() {
+    if (!shouldPersistRecentActivity) return;
+    activityDirtyRef.current = true;
+    if (!selfIdRef.current) return;
+    if (activitySaveTimerRef.current) return;
+    activitySaveTimerRef.current = setTimeout(() => {
+      flushRecentActivity();
+    }, 400);
+  }
+
+  function recordRecentActivity(
+    updates: Record<string, number>,
+    options?: { persist?: boolean }
+  ) {
+    const { next, changed } = mergeRecentActivity(
+      recentActivityAtRef.current,
+      updates
+    );
+    if (!changed) return;
+    recentActivityAtRef.current = next;
+    setRecentActivityAt(next);
+    if (options?.persist !== false) {
+      scheduleRecentActivitySave();
+    }
+  }
+
+  useEffect(() => () => {
+    flushRecentActivity();
+  }, []);
 
   function storeMessages(next: ChatMessage[]) {
     const retained = retainSessionMessages(
@@ -646,6 +724,7 @@ export function App({
       const current = activeSessionRef.current;
       const messageContact = contactForMessage(msg);
       const messageSessionKey = sessionKey(messageContact);
+      recordRecentActivity({ [messageSessionKey]: msg.timestamp });
       const isCurrentSession = Boolean(
         current && belongsToSession(msg, current)
       );
@@ -751,10 +830,20 @@ export function App({
       if (!client) return;
 
       void client
+        .getPinnedContacts()
+        .then((pinned) => {
+          if (cancelled) return;
+          setPinnedOrder(buildPinnedOrderMap(pinned));
+        })
+        .catch(() => {
+          // Pinned sessions are optional (supported natively by Milky).
+        });
+
+      void client
         .getRecentContactActivity(RECENT_CONTACT_LIMIT)
         .then((recentActivity) => {
           if (cancelled) return;
-          setRecentActivityAt(
+          recordRecentActivity(
             Object.fromEntries(
               recentActivity.map(({ contact, timestamp }) => [
                 sessionKey(contact),
@@ -765,14 +854,23 @@ export function App({
         })
         .catch(() => {
           // Recent activity is an optional NapCat extension. The session index
-          // remains usable with its stable source order when it is unavailable.
+          // remains usable with persisted activity and pinned ordering.
         });
 
       try {
         const info = await client.getLoginInfo();
         if (cancelled || !info.user_id) return;
+        selfIdRef.current = info.user_id;
         setSelfId(info.user_id);
         setNickname(info.nickname);
+        if (shouldPersistRecentActivity) {
+          recordRecentActivity(readRecentActivity(info.user_id), {
+            persist: false,
+          });
+          if (activityDirtyRef.current) {
+            scheduleRecentActivitySave();
+          }
+        }
         const friends = await client.getFriendList();
         const groups = await client.getGroupList();
         if (cancelled) return;
@@ -797,32 +895,16 @@ export function App({
   // ---- picker computations ----
   const filterText = inputText.trim().toLowerCase();
 
-  const lastMessageByContact = useMemo(() => {
-    const latest = new Map<string, ChatMessage>();
-    for (const msg of messages) {
-      const key = `${msg.chatType === "group" ? "group" : "friend"}:${msg.contactId}`;
-      const prev = latest.get(key);
-      if (!prev || msg.timestamp > prev.timestamp) {
-        latest.set(key, msg);
-      }
-    }
-    return latest;
-  }, [messages]);
+  const pinnedSessions = useMemo(
+    () => new Set(Object.keys(pinnedOrder)),
+    [pinnedOrder]
+  );
 
   const snapshotContacts = (list: Contact[]) =>
-    [...list].sort((a, b) => {
-      const aKey = sessionKey(a);
-      const bKey = sessionKey(b);
-      return (
-        Math.max(
-          recentActivityAt[bKey] || 0,
-          lastMessageByContact.get(bKey)?.timestamp || 0
-        ) -
-        Math.max(
-          recentActivityAt[aKey] || 0,
-          lastMessageByContact.get(aKey)?.timestamp || 0
-        )
-      );
+    sortContactsForPicker(list, {
+      pinnedOrder,
+      recentActivityAt,
+      lastMessageByContact,
     });
 
   const filteredContacts = useMemo(() => {
@@ -1736,7 +1818,11 @@ export function App({
     const sessionMessages = messagesRef.current
       .filter((message) => belongsToSession(message, contact))
       .sort((a, b) => a.timestamp - b.timestamp);
-    updateCmuxPreview(contact, sessionMessages.at(-1) || null);
+    const latestHistoryMessage = sessionMessages.at(-1) || null;
+    if (latestHistoryMessage) {
+      recordRecentActivity({ [sessionKey(contact)]: latestHistoryMessage.timestamp });
+    }
+    updateCmuxPreview(contact, latestHistoryMessage);
     setStatusMsg(
       completion.failed
         ? `History unavailable · ${contact.name}`
@@ -1856,6 +1942,7 @@ export function App({
     if (!messagesRef.current.some((item) => messageKey(item) === key)) {
       storeMessages([...messagesRef.current, sent]);
     }
+    recordRecentActivity({ [sessionKey(contact)]: sent.timestamp });
     updateCmuxPreview(contact, sent);
     if (activeSessionRef.current && sessionKey(activeSessionRef.current) === sessionKey(contact)) {
       scrollInteractionRef.current += 1;
@@ -2295,6 +2382,7 @@ export function App({
             unreadCounts={unreadCounts}
             mentionCounts={mentionCounts}
             lastMessageByContact={lastMessageByContact}
+            pinnedSessions={pinnedSessions}
             selfId={selfId}
             termWidth={termWidth}
             unreadTotal={unreadTotal}

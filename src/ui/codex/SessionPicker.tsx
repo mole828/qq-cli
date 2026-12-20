@@ -12,6 +12,7 @@ interface SessionPickerProps {
   unreadCounts: Record<string, number>;
   mentionCounts: Record<string, number>;
   lastMessageByContact: Map<string, ChatMessage>;
+  pinnedSessions?: ReadonlySet<string>;
   selfId: number;
   termWidth: number;
   unreadTotal: number;
@@ -24,6 +25,7 @@ function ContactLine({
   unreadCounts,
   mentionCounts,
   lastMessageByContact,
+  pinned,
   selfId,
   termWidth,
 }: {
@@ -32,33 +34,35 @@ function ContactLine({
   unreadCounts: Record<string, number>;
   mentionCounts: Record<string, number>;
   lastMessageByContact: Map<string, ChatMessage>;
+  pinned: boolean;
   selfId: number;
   termWidth: number;
 }) {
   const marker = highlighted ? "›" : " ";
   const icon = contact.type === "group" ? "#" : "@";
-  const unread = unreadCounts[`${contact.type}:${contact.id}`] || 0;
-  const mentions = mentionCounts[`${contact.type}:${contact.id}`] || 0;
-  const lastMessage = lastMessageByContact.get(
-    `${contact.type}:${contact.id}`
-  );
+  const key = `${contact.type}:${contact.id}`;
+  const unread = unreadCounts[key] || 0;
+  const mentions = mentionCounts[key] || 0;
+  const lastMessage = lastMessageByContact.get(key);
   const latest = lastMessage
     ? `${lastMessage.senderId === selfId ? "you" : lastMessage.senderName}: ${compactMessage(lastMessage)}`
     : contact.type === "group"
     ? "Channel session"
     : "Direct session";
-  const metaParts = [
+  const alertParts = [
     unread > 0 ? `${unread > 99 ? "99+" : unread} unread` : "",
     mentions > 0
       ? `${mentions > 99 ? "99+" : mentions} mention${mentions === 1 ? "" : "s"}`
       : "",
   ].filter(Boolean);
-  const meta = metaParts.length > 0
-    ? metaParts.join(" · ")
-    : `${contact.type}:${contact.id}`;
-  const metaWidth = metaParts.length > 0
+  const meta = alertParts.length > 0
+    ? [...(pinned ? ["pin"] : []), ...alertParts].join(" · ")
+    : pinned
+    ? `pin · ${key}`
+    : key;
+  const metaWidth = alertParts.length > 0
     ? Math.max(meta.length, 10)
-    : contact.type === "group" ? 18 : 20;
+    : Math.max(meta.length, contact.type === "group" ? 18 : 20);
   const nameWidth = Math.min(Math.max(Math.floor(termWidth * 0.28), 18), 36);
   const previewWidth = Math.max(termWidth - nameWidth - metaWidth - 8, 8);
 
@@ -98,6 +102,7 @@ export function SessionPicker({
   unreadCounts,
   mentionCounts,
   lastMessageByContact,
+  pinnedSessions,
   selfId,
   termWidth,
   unreadTotal,
@@ -120,12 +125,13 @@ export function SessionPicker({
 
       {contacts.slice(scrollOffset, scrollOffset + maxHeight).map((contact, i) => (
         <ContactLine
-          key={contact.id}
+          key={`${contact.type}:${contact.id}`}
           contact={contact}
           highlighted={scrollOffset + i === highlightIndex}
           unreadCounts={unreadCounts}
           mentionCounts={mentionCounts}
           lastMessageByContact={lastMessageByContact}
+          pinned={pinnedSessions?.has(`${contact.type}:${contact.id}`) ?? false}
           selfId={selfId}
           termWidth={termWidth}
         />

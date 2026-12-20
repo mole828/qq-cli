@@ -20,6 +20,7 @@ export interface ProtocolConfig {
 
 export interface ProtocolCapabilities {
   readonly recentContacts: boolean;
+  readonly pinnedContacts: boolean;
   readonly customFaces: boolean;
 }
 
@@ -60,6 +61,7 @@ export interface ProtocolClient {
   getFriendList(): Promise<Contact[]>;
   getGroupList(): Promise<Contact[]>;
   getGroupMemberList(groupId: number): Promise<GroupMember[]>;
+  getPinnedContacts(): Promise<Contact[]>;
   getRecentContactActivity(count: number): Promise<RecentContactActivity[]>;
 
   getChatHistory(

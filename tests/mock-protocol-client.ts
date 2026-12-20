@@ -26,6 +26,7 @@ export interface MockProtocolClientOverrides {
   getFriendList?: () => Promise<Contact[]>;
   getGroupList?: () => Promise<Contact[]>;
   getGroupMemberList?: (groupId: number) => Promise<GroupMember[]>;
+  getPinnedContacts?: () => Promise<Contact[]>;
   getRecentContactActivity?: (count: number) => Promise<RecentContactActivity[]>;
   getChatHistory?: (
     contact: Contact,
@@ -61,6 +62,7 @@ export function createMockProtocolClient(
     protocolLabel: overrides.protocolLabel ?? "Milky",
     capabilities: overrides.capabilities ?? {
       recentContacts: false,
+      pinnedContacts: true,
       customFaces: true,
     },
     onMessage(cb) {
@@ -105,6 +107,11 @@ export function createMockProtocolClient(
     async getGroupMemberList(groupId) {
       return overrides.getGroupMemberList
         ? overrides.getGroupMemberList(groupId)
+        : [];
+    },
+    async getPinnedContacts() {
+      return overrides.getPinnedContacts
+        ? overrides.getPinnedContacts()
         : [];
     },
     async getRecentContactActivity(count) {

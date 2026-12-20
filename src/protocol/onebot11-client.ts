@@ -133,6 +133,7 @@ export class OneBot11Client implements ProtocolClient {
   readonly protocolLabel = "OneBot v11";
   readonly capabilities: ProtocolCapabilities = {
     recentContacts: true,
+    pinnedContacts: false,
     customFaces: true,
   };
 
@@ -693,6 +694,10 @@ export class OneBot11Client implements ProtocolClient {
     this.notifySenderNamesChanged();
     logger.info("Group member list loaded", { group_id: groupId, count: list.length });
     return list;
+  }
+
+  async getPinnedContacts(): Promise<Contact[]> {
+    return [];
   }
 
   async getRecentContactActivity(
