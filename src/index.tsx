@@ -1,4 +1,5 @@
 import "./env.js";
+import { installReactPerfMeasureGuard } from "./react-perf-guard.js";
 import React, { useCallback, useState } from "react";
 import { render, useWindowSize } from "ink";
 import {
@@ -81,6 +82,8 @@ const uiStyle = resolveUiStyle(
 );
 const protocolArg = getOption("--protocol");
 const history = historyPath ? await readChatHistory(historyPath) : null;
+
+installReactPerfMeasureGuard();
 
 render(
   <ThemeProvider initialStyle={uiStyle}>

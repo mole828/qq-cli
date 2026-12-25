@@ -11,7 +11,7 @@
     "prebuild": "node scripts/patch-ink-caches.js",
     "build": "tsc",
     "prestart": "node scripts/patch-ink-caches.js",
-    "start": "node dist/index.js",
+    "start": "NODE_ENV=${NODE_ENV:-production} node dist/index.js",
     "pretest": "node scripts/patch-ink-caches.js",
     "test": "node --import tsx --test tests/*.test.tsx",
     "pregif:demo": "node scripts/patch-ink-caches.js",
