@@ -213,7 +213,13 @@ test("MilkyClient communicates over HTTP /api and WebSocket /event with Bearer a
           case "get_resource_temp_url":
             return ok({ url: `https://temp.example.com/${String(body.resource_id)}` });
           case "get_custom_face_url_list":
-            return ok({ urls: ["https://face.example.com/1.gif", "https://face.example.com/2.gif"] });
+            return ok({
+              urls: [
+                "https://face.example.com/1.gif",
+                "https://face.example.com/2.gif",
+                "https://face.example.com/3.gif",
+              ],
+            });
           default:
             res.writeHead(404);
             res.end();
@@ -320,8 +326,11 @@ test("MilkyClient communicates over HTTP /api and WebSocket /event with Bearer a
     assert.equal(forwardNodes?.[0]?.senderName, "Alice");
     assert.equal(forwardNodes?.[0]?.segments[0]?.data.text, "inside forward");
 
-    const faces = await client.getCustomFaces(1);
-    assert.deepEqual(faces, ["https://face.example.com/1.gif"]);
+    const faces = await client.getCustomFaces(2);
+    assert.deepEqual(faces, [
+      "https://face.example.com/3.gif",
+      "https://face.example.com/2.gif",
+    ]);
 
     const pinned = await client.getPinnedContacts();
     assert.deepEqual(pinned, [

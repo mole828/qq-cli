@@ -1267,7 +1267,10 @@ export class MilkyClient implements ProtocolClient {
       logger.info("Milky custom face list unavailable", { retcode: res.retcode });
       return null;
     }
-    const limited = count > 0 ? urls.slice(0, count) : urls;
+    // Milky returns custom faces from oldest to newest; reverse before truncating
+    // so recent faces appear first and are preserved when exceeding `count`.
+    const newestFirst = urls.reverse();
+    const limited = count > 0 ? newestFirst.slice(0, count) : newestFirst;
     logger.info("Milky custom faces loaded", { count: limited.length });
     return limited;
   }
