@@ -74,6 +74,28 @@ function parseMessageSegments(content: unknown): MessageSegment[] {
   return [];
 }
 
+export function normalizeOneBot11OutgoingMessage(
+  content: string | MessageSegment[]
+): string | MessageSegment[] {
+  if (typeof content === "string") return content;
+  return content.map((seg) => {
+    if (seg.type !== "image" || !isRecord(seg.data)) return seg;
+    if (seg.data.sub_type === "sticker") {
+      return {
+        ...seg,
+        data: { ...seg.data, sub_type: 1, subType: 1 },
+      };
+    }
+    if (seg.data.sub_type === "normal") {
+      return {
+        ...seg,
+        data: { ...seg.data, sub_type: 0, subType: 0 },
+      };
+    }
+    return seg;
+  });
+}
+
 function parseForwardNode(item: unknown): ForwardNode | null {
   if (!isRecord(item)) return null;
 
@@ -453,7 +475,7 @@ export class OneBot11Client implements ProtocolClient {
     const action =
       chatType === "private" ? "send_private_msg" : "send_group_msg";
     const params: Record<string, unknown> = {
-      message: content,
+      message: normalizeOneBot11OutgoingMessage(content),
     };
 
     if (chatType === "private") {

@@ -232,10 +232,51 @@ export function compactCQ(raw: string, options?: CompactOptions): string {
   );
 }
 
-export function imageToken(data: Record<string, string>, _imageMode: ImageMode) {
-  const source = getImageSource(data);
+export function isStickerImage(data: Record<string, unknown>): boolean {
+  const rawSubType = data.sub_type ?? data.subType;
+  if (typeof rawSubType === "number") return rawSubType === 1;
+  if (typeof rawSubType === "string") {
+    const normalized = rawSubType.trim().toLowerCase();
+    return normalized === "sticker" || normalized === "1";
+  }
+  return false;
+}
+
+const GENERIC_IMAGE_SUMMARIES = new Set([
+  "[图片]",
+  "图片",
+  "[动画表情]",
+  "动画表情",
+  "[表情]",
+  "表情",
+  "[image]",
+  "image",
+  "[sticker]",
+  "sticker",
+]);
+
+function meaningfulImageSummary(summary?: string): string | undefined {
+  const trimmed = summary?.trim();
+  if (!trimmed) return undefined;
+  if (GENERIC_IMAGE_SUMMARIES.has(trimmed.toLowerCase())) return undefined;
+  return trimmed;
+}
+
+export function imageToken(data: Record<string, unknown>, _imageMode: ImageMode) {
+  const attrs = stringAttrs(data);
+  const source = getImageSource(attrs);
   const format = source ? getImageFormat(source) : undefined;
-  return format ? `[image, ${format}]` : data.summary || "[image]";
+  const sticker = isStickerImage(data);
+  const kind = sticker ? "sticker" : "image";
+  if (format) return `[${kind}, ${format}]`;
+
+  const summary = meaningfulImageSummary(attrs.summary);
+  if (!summary) return `[${kind}]`;
+  if (sticker) {
+    const label = summary.replace(/^\[(.*)\]$/, "$1").trim();
+    return label ? `[sticker: ${label}]` : "[sticker]";
+  }
+  return summary;
 }
 
 function resourceEntry(
@@ -387,7 +428,7 @@ function compactSegment(
     isWebUrl(resourceUrl)
   ) {
     const label = type === "record" ? "voice" : type;
-    return terminalLink(type === "image" ? imageToken(data, imageMode) : `[${label}]`, resourceUrl, true);
+    return terminalLink(type === "image" ? imageToken(rawData, imageMode) : `[${label}]`, resourceUrl, true);
   }
 
   switch (type) {
@@ -396,7 +437,7 @@ function compactSegment(
         ? compactCQ(data.text, { imageMode, terminalLinks, mentionLabels })
         : "";
     case "image":
-      return stripUnsafeTerminalControls(imageToken(data, imageMode));
+      return stripUnsafeTerminalControls(imageToken(rawData, imageMode));
     case "record":
       return "[voice]";
     case "video":

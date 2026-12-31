@@ -297,13 +297,15 @@ test("MilkyClient communicates over HTTP /api and WebSocket /event with Bearer a
     });
     assert.equal(replySender, 10001);
 
-    // sendMessage converts internal segments to Milky OutgoingSegment, including resolving resource_id.
+    // sendMessage converts internal segments to Milky OutgoingSegment, including resolving resource_id
+    // and preserving sticker sub_type for custom faces.
     const sentSeq = await client.sendMessage("group", 30003, [
       { type: "reply", data: { id: "10" } },
       { type: "at", data: { qq: "20002" } },
       { type: "at", data: { qq: "all" } },
       { type: "text", data: { text: "hello" } },
       { type: "image", data: { resource_id: "img-res-9" } },
+      { type: "image", data: { file: "https://face.example.com/3.gif", sub_type: "sticker" } },
     ]);
     assert.equal(sentSeq, 555);
     const sendCall = apiCalls.find((call) => call.action === "send_group_message");
@@ -317,6 +319,10 @@ test("MilkyClient communicates over HTTP /api and WebSocket /event with Bearer a
         {
           type: "image",
           data: { uri: "https://temp.example.com/img-res-9", sub_type: "normal" },
+        },
+        {
+          type: "image",
+          data: { uri: "https://face.example.com/3.gif", sub_type: "sticker" },
         },
       ],
     });

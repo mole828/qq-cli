@@ -2252,7 +2252,11 @@ export function App({
         } else if (part.type === "face") {
           segments.push({
             type: "image",
-            data: { file: part.sticker.file },
+            data: {
+              file: part.sticker.file,
+              sub_type: "sticker",
+              summary: "[动画表情]",
+            },
           });
         } else if (part.type === "at") {
           segments.push({
